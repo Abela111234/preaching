@@ -248,7 +248,7 @@ Return one JSON object with:
 Do not request image or video generation. Use only vector/SVG, procedural graphics, code, original reusable assets, and conventional animation.
 """
         production = self._call_json(
-            "production", "production", production_prompt,
+            "production", "animation", production_prompt,
             project=project, output_name="production/production_plan.json"
         )
         project.complete_stage("production_plan")

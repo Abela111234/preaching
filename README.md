@@ -2,7 +2,7 @@
 
 > A one-person, AI-operated production studio for original, absurd, animated short-form stories.
 
-**Status:** Planning and architecture  
+**Status:** Initial implementation committed; live Colab execution pending  
 **Last verified:** 2026-12-27  
 **Channel name:** Not chosen  
 **Audience:** Global, primarily English-speaking  
@@ -53,9 +53,9 @@ Read [The Studio Constitution](docs/01-studio-constitution.md).
 
 ## Run the first local model pipeline
 
-Open the [Google Colab notebook](https://colab.research.google.com/github/Abela111234/preaching/blob/main/notebooks/Studio_Colab.ipynb). It clones this repository into persistent Google Drive storage. The model reads the local copies of AGENTS.md, the Constitution, and the stage-relevant bibles; the full document library remains available to the runtime. Research retrieval from live sources is the next planned extension.
+Open the [Google Colab notebook](https://colab.research.google.com/github/Abela111234/preaching/blob/main/notebooks/Studio_Colab.ipynb). It clones this repository into persistent Google Drive storage. The model reads the local copies of AGENTS.md, the Constitution, and the stage-relevant bibles; the full document library remains available to the runtime. A first-pass DDGS web search now feeds source snippets into a local-model research brief before idea generation.
 
-The first implementation runs Qwen3.5-9B in 4-bit mode and produces ideas, a developed story/script, a revision pass on the written story, a storyboard, production directions, original SVG source, vector animation, Kokoro narration, and an MP4 draft through FFmpeg. The code is committed but still needs its first live GPU run.
+The first implementation runs Qwen3.5-9B in 4-bit mode and performs research, idea generation, story architecture, a separate scriptwriting pass, written-story revision, storyboarding, production direction, original SVG asset creation, vector animation, Kokoro narration, and FFmpeg assembly into a draft MP4. The code is committed but still needs its first live GPU run.
 
 ## Read in this order
 

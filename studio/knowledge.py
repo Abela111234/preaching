@@ -21,7 +21,8 @@ STAGE_DOCUMENTS = {
     "ideas": ["docs/02-creative-bible.md", "docs/03-story-bible.md"],
     "story": ["docs/02-creative-bible.md", "docs/03-story-bible.md"],
     "revision": ["docs/02-creative-bible.md", "docs/03-story-bible.md"],
-    "storyboard": ["docs/02-creative-bible.md", "docs/03-story-bible.md", "docs/04-visual-animation-bible.md"],\n    "assets": ["docs/04-visual-animation-bible.md", "docs/06-production-architecture.md"],
+    "storyboard": ["docs/02-creative-bible.md", "docs/03-story-bible.md", "docs/04-visual-animation-bible.md"],
+    "assets": ["docs/04-visual-animation-bible.md", "docs/06-production-architecture.md"],
     "production": ["docs/04-visual-animation-bible.md", "docs/05-audio-bible.md", "docs/06-production-architecture.md", "docs/07-operating-workflow.md"],
 }
 

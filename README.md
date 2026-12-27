@@ -40,6 +40,8 @@ The setup checks Python/GPU compatibility and attempts a prebuilt CUDA wheel fir
 
 The Q4_K_M model file is approximately 5.8 GB. It is downloaded once into the studio workspace. To reuse it across Kaggle sessions, use **Save Version → Quick Save** after a run, confirm the saved version includes studio_workspace under Output, and attach that output through **Input → Add Input → Notebooks** in the next session. The first setup cell restores the model cache and episode projects from the attached workspace.
 
+Run the notebook through the idea-generation cell first. Read the premises and change `selected_index` in the production cell to the idea you actually want before rendering; the system must not make that creative choice for you.
+
 Kaggle notebook outputs support up to 20 GB of saved files. Keep the workspace under that limit. GPU access and weekly usage quota are controlled by Kaggle and can vary.
 
 ## Non-negotiable: the operator is the only creative judge

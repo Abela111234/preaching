@@ -47,6 +47,7 @@ Local synthetic narration is implemented with Kokoro-82M because automated narra
 - studio/pipeline.py: research brief → ideas → story architecture → scriptwriting → written-story revision → storyboard → production plan → SVG assets.
 - studio/storage.py: episode folders, stage artifacts, manifests, and reopening existing projects.
 - studio/pipeline.py: validates and reuses completed creative-stage checkpoints; `studio.resume_episode(path)` continues from the first missing or invalid stage.
+- Media continuation: narration is reused only when the voice and script hash match; vector video is reused only when the source fingerprint and output settings match. `force=True` rebuilds media.
 - studio/audio.py: local Kokoro narration, generated on CPU.
 - studio/renderer.py: deterministic Python/Pillow/CairoSVG vector animation.
 - studio/assemble.py: FFmpeg audio/video assembly and objective technical diagnostics.

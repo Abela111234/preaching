@@ -44,7 +44,11 @@ class StudioKnowledge:
         loaded: dict[str, str] = {}
         for path in sorted(self.docs_root.rglob("*.md")):
             loaded[path.relative_to(self.root).as_posix()] = path.read_text(encoding="utf-8")
-        for name in ("AGENTS.md", "CURRENT_STATE.md"):
+        # Load the whole project handbook locally. Each generation call only
+        # receives the Constitution plus the documents relevant to its stage,
+        # so the model follows the project without wasting its 16k context on
+        # unrelated changelog/history material.
+        for name in ("AGENTS.md", "README.md", "CURRENT_STATE.md", "ROADMAP.md", "CHANGELOG.md"):
             path = self.root / name
             if path.exists():
                 loaded[name] = path.read_text(encoding="utf-8")

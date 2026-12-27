@@ -42,6 +42,8 @@ The current wheel documentation lists CUDA 12 wheels supporting NVIDIA compute c
 The notebook installs from the CUDA 12.5 wheel index:
 https://abetlen.github.io/llama-cpp-python/whl/cu125
 
+The notebook checks that the Kaggle Python runtime is 3.10–3.12 and that the selected GPU has compute capability 6.0 or newer before installation. It attempts the prebuilt wheel first and stops on failure by default; source compilation is available only after deliberately setting `ALLOW_SOURCE_BUILD = True`. The model loader independently calls `llama_supports_gpu_offload()` before downloading the GGUF, so a CPU-only llama.cpp build cannot trigger the 5.78 GB model download.
+
 Runtime settings:
 - n_gpu_layers=-1: offload all model layers to one GPU.
 - n_ctx=16384: generous working context while keeping KV-cache memory under control.

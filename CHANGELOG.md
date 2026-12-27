@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — Kaggle workspace setup confirmed
+- Operator successfully ran notebook code cell 2: a fresh persistent workspace was created at `/kaggle/working/studio_workspace`, and the repository cloned to `/kaggle/working/studio-source`.
+- No previous workspace was attached and no episode folders existed; recorded as the expected fresh first-run state, not an error.
+- Next action is code cell 4 to verify live GPU visibility and install runtime dependencies.
+
 ## 2026-12-27 — First live Kaggle GPU run initiated
 - Recorded the operator's confirmation that the Kaggle notebook GPU accelerator is now enabled; actual device visibility is still pending code-cell verification.
 - Added docs/11-kaggle-first-run-log.md with the exact code-cell sequence (2 → 4 → 6 → 8), stopping point before episode production, expected outputs, failure safeguards, checklist, and new-chat handoff.

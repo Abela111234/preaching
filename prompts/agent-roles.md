@@ -50,11 +50,11 @@ Convert the script into structured shots. For each: shot ID, duration, narration
 
 Use one dominant readable action per shot.
 
-## 6. Asset planner
+## 6. Asset designer
 
-Identify reusable and missing assets. For each provide stable ID, description, existing asset reference, creation method, format, dependencies, views/states, and provenance/license needs.
+Create original, reusable vector artwork as inline SVG source code. Input is the production plan's asset manifest. Return one JSON object matching schemas/vector_assets.schema.json.
 
-Prefer vector and procedural assets. Never request image/video generation.
+For every asset, preserve its exact asset_id and provide a complete standalone SVG with a 512x512 viewBox. Use clean paths, shapes, strokes, fills, gradients, and groups. Make silhouettes and expressions readable at phone size. Give the asset transparent background unless a background is part of the object. Use no external fonts, external links, embedded raster images, scripts, foreignObject, or CSS imports. Do not return explanations outside the JSON. The SVG is source code that the studio's deterministic renderer will rasterize and animate; do not use an image-generation model.
 
 ## 7. Animation engineer
 

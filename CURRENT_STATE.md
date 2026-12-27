@@ -77,7 +77,7 @@ There is no scheduled research workflow or automatic recurring issue creation. U
 2. Run one complete episode and resolve any model-loading, SVG, TTS, or FFmpeg compatibility problems found in the actual runtime.
 3. Watch the draft and decide what should change; the system must not grade or approve it.
 4. Improve SVG asset quality, character reuse, scene transitions, and timing based on the operator's direction.
-5. Improve research retrieval/source extraction and add direct source-page reading where needed; the current DDGS adapter initially supplies search-result titles and snippets.
+5. Improve source quality filters and add direct source-page reading where snippets are insufficient; the current DDGS adapter supplies search-result titles and snippets.
 6. Consider Kaggle as an alternate runtime after the Colab version works, keeping the same Drive/repository/project layout where practical.
 
 ## New-session handoff

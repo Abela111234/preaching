@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Studio Research Brief",
+  "type": "object",
+  "required": ["research_question", "useful_facts", "surprising_details", "story_directions", "uncertainties"],
+  "properties": {
+    "research_question": { "type": "string" },
+    "useful_facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["fact", "source_url", "source_title"],
+        "properties": {
+          "fact": { "type": "string" },
+          "source_url": { "type": "string", "format": "uri" },
+          "source_title": { "type": "string" },
+          "published_at": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "surprising_details": { "type": "array", "items": { "type": "string" } },
+    "story_directions": { "type": "array", "items": { "type": "string" } },
+    "uncertainties": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": false
+}

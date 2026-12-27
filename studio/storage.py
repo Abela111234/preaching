@@ -31,6 +31,26 @@ class EpisodeProject:
         }
         self.save_manifest()
 
+    @classmethod
+    def load(cls, project_root: str | Path) -> "EpisodeProject":
+        """Reopen an existing episode folder without creating a new project."""
+        root = Path(project_root).expanduser().resolve()
+        manifest_path = root / "manifest.json"
+        if not manifest_path.is_file():
+            raise FileNotFoundError(f"Episode manifest not found: {manifest_path}")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if not isinstance(manifest, dict) or not manifest.get("project_id"):
+            raise ValueError(f"Episode manifest is invalid: {manifest_path}")
+
+        project = cls.__new__(cls)
+        project.output_root = root.parent
+        project.project_id = str(manifest["project_id"])
+        project.root = root
+        project.manifest = manifest
+        for folder in ("research", "concept", "story", "storyboard", "production", "assets", "audio", "renders", "export", "logs"):
+            (root / folder).mkdir(parents=True, exist_ok=True)
+        return project
+
     def write_text(self, relative_path: str, content: str) -> Path:
         path = self.root / relative_path
         path.parent.mkdir(parents=True, exist_ok=True)

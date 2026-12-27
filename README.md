@@ -104,6 +104,8 @@ Do not store large model weights, rendered videos, or temporary media in ordinar
 - Editing/assembly: FFmpeg.
 - Persistence: GitHub for code and documentation; external persistent storage for model caches and media.
 
+The model runtime loads the Constitution and the relevant bibles for each stage. All documents remain available locally; only relevant material is injected into each prompt to conserve context.
+
 ## Project discipline
 
 For every meaningful update:

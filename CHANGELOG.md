@@ -1,0 +1,12 @@
+# Changelog
+
+## 2026-12-27 — Project foundation
+- Established the fictional absurdist animated explainer channel concept.
+- Recorded global English-speaking audience, faceless presentation, and growth-first business objective.
+- Wrote the Studio Constitution and Creative, Story, Visual/Animation, and Audio Bibles.
+- Defined one-model/multiple-role orchestration, Python coordination, Blender/vector animation, TTS, and FFmpeg assembly as initial architecture.
+- Added story and storyboard JSON schemas.
+- Added dated model/runtime research and a weekly maintenance process.
+- Explicitly reserved all creative judgement of completed videos to the human operator.
+- Added a weekly research-review reminder workflow.
+- No production code or pilot video has been implemented.

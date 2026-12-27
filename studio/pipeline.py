@@ -253,6 +253,25 @@ Do not request image or video generation. Use only vector/SVG, procedural graphi
         )
         project.complete_stage("production_plan")
 
+        vector_prompt = f"""Create the original vector/SVG assets required by the production plan.
+
+PRODUCTION PLAN:
+{json.dumps(production, ensure_ascii=False, indent=2)}
+
+Return every reusable asset listed in reusable_assets. Preserve each asset_id exactly. Each svg_markup must be a complete standalone SVG with viewBox="0 0 512 512", transparent background, and only vector primitives such as paths, circles, rectangles, polygons, gradients, strokes, and groups. Make characters and props expressive, distinctive, and readable at phone size. Do not use raster images, image URLs, scripts, foreignObject, external resources, or fonts that need downloading. Return only JSON conforming to schemas/vector_assets.schema.json.
+"""
+        vector_assets = self._call_json(
+            "assets", "assets", vector_prompt,
+            "vector_assets.schema.json",
+            project=project, output_name="assets/vector_assets.json"
+        )
+        for asset in vector_assets.get("assets", []):
+            asset_id = asset["asset_id"]
+            if not re.fullmatch(r"[a-zA-Z0-9_-]+", asset_id):
+                raise ValueError(f"Unsafe SVG asset identifier: {asset_id}")
+            project.write_text(f"assets/{asset_id}.svg", asset["svg_markup"])
+        project.complete_stage("vector_assets")
+
         project.write_json("story/final_story.json", final_story)
         project.write_json("storyboard/storyboard.json", storyboard)
         project.write_json("production/production_plan.json", production)
@@ -261,3 +280,38 @@ Do not request image or video generation. Use only vector/SVG, procedural graphi
         project.manifest["completed_at"] = datetime.now(timezone.utc).isoformat()
         project.save_manifest()
         return project
+
+    def render_episode(
+        self,
+        project: EpisodeProject | str | Path,
+        voice: str = "af_heart",
+        width: int = 1080,
+        height: int = 1920,
+        fps: int = 24,
+    ) -> Path:
+        """Generate local narration, render vector animation, and assemble a draft MP4.
+
+        This method performs deterministic rendering and technical file checks only.
+        It does not grade or approve the finished video.
+        """
+        from .audio import KokoroNarrator
+        from .renderer import SVGAnimationRenderer
+        from .assemble import assemble_video
+
+        root = project.root if isinstance(project, EpisodeProject) else Path(project).expanduser().resolve()
+        story_path = root / "story/final_story.json"
+        if not story_path.exists():
+            raise FileNotFoundError("Final story package is missing.")
+        story = json.loads(story_path.read_text(encoding="utf-8"))
+        narrator = KokoroNarrator(voice=voice, device="cpu").load()
+        narration_path = narrator.synthesize(story.get("script", []), root / "audio")
+        silent_path = SVGAnimationRenderer(width=width, height=height, fps=fps).render(root)
+        final_path = assemble_video(root, silent_path, narration_path)
+
+        manifest_path = root / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["status"] = "draft_rendered"
+        manifest["final_draft"] = str(final_path)
+        manifest["rendered_at"] = datetime.now(timezone.utc).isoformat()
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        return final_path

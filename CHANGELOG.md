@@ -15,3 +15,11 @@
 
 - Removed the unrequested weekly scheduled research-review workflow; research maintenance is now on demand.
 - Repository documentation is intended as the local model's operating knowledge, not a substitute for runtime context loading.
+
+## 2026-12-27 — Initial model scaffold
+- Added model-facing AGENTS.md and a local knowledge loader for the Constitution and stage-relevant bibles.
+- Added Qwen3.5-9B 4-bit inference runtime using the current Transformers main branch.
+- Added staged creative pipeline: idea generation, story creation, written-story revision, storyboard, and production direction.
+- Added resumable episode project storage and a persistent Google Colab notebook.
+- Removed the unrequested scheduled workflow and made research maintenance on demand.
+- GPU execution and end-to-end rendering have not yet been verified or implemented.

@@ -23,3 +23,5 @@
 - Added resumable episode project storage and a persistent Google Colab notebook.
 - Removed the unrequested scheduled workflow and made research maintenance on demand.
 - GPU execution and end-to-end rendering have not yet been verified or implemented.
+
+- Expanded the first pipeline through SVG vector assets, deterministic animation, Kokoro narration, and FFmpeg assembly; updated handoff to mark live execution as pending.

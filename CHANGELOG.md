@@ -27,3 +27,6 @@
 - Expanded the first pipeline through SVG vector assets, deterministic animation, Kokoro narration, and FFmpeg assembly; updated handoff to mark live execution as pending.
 
 - Added a lightweight DDGS search adapter and local-model research-brief stage; idea generation can now use current source snippets instead of relying only on model memory.
+
+- Improved FFmpeg assembly to preserve both full narration and full storyboard duration by padding the shorter stream rather than truncating content.
+- Clarified the future-session instructions: prohibit image/video generation models, not the conventional rendering of animation.

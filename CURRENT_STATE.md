@@ -1,8 +1,8 @@
 # Current State and Session Handoff
 
 **Last updated:** 2026-12-27  
-**Phase:** First implementation — ready for a live notebook run  
-**Implementation:** Initial end-to-end creative-to-draft pipeline committed; live GPU execution remains unverified  
+**Phase:** Kaggle runtime migration — ready for first live run  
+**Implementation:** End-to-end creative-to-draft pipeline committed; live Kaggle execution unverified  
 **Channel brand:** Undecided  
 **Creative authority:** Human operator only
 
@@ -15,16 +15,20 @@ Build a one-person, AI-operated studio that creates original fictional absurdist
 | Area | Decision |
 |---|---|
 | Content | Completely fictional, absurd mini-stories in an explainer/storytelling format |
-| Reference premise | Spat gum is secretly collected, turned into luxury limited-edition shoes, sold at a premium, and the original person receives nothing |
 | Audience | Global, primarily English-speaking |
 | Presentation | Faceless |
 | Main format | Animated short-form videos |
 | Business objective | Growth first; eventual monetization |
 | Visual media | No AI-generated images or video; use model-authored SVG/code, original assets, and conventional animation |
 | AI work | Research support, ideation, writing, story revision, storyboarding, vector asset source, narration, and production planning |
-| Model | Qwen/Qwen3.5-9B, initially loaded in 4-bit NF4 mode |
-| Hosting | Google Colab GPU notebook with the repository cloned into persistent Google Drive storage |
-| Persistence | Save code, prompts, schemas, docs, episode files, and outputs to Drive |
+| Model | Qwen3.5-9B, Q4_K_M GGUF quantization |
+| Model repository | axteam/Qwen3.5-9B-GGUF |
+| Backend | llama.cpp through llama-cpp-python CUDA wheel |
+| Hosting | Kaggle Notebooks GPU |
+| Model context | 16,384 tokens initially; Qwen's much larger theoretical context is deliberately not allocated on a free GPU |
+| GPU allocation | All model layers on one P100 or T4 GPU; a second T4 is not required for this 9B Q4 file |
+| Persistence | Kaggle notebook output under /kaggle/working/studio_workspace; attach latest notebook output in later sessions |
+| Canonical source | GitHub repository |
 | Finished-video judgement | Exclusively the operator's decision; no AI scoring, approval, rejection, or publishability judgement |
 | Diagnostics | Objective technical faults only; no subjective creative evaluation |
 
@@ -32,54 +36,70 @@ Build a one-person, AI-operated studio that creates original fictional absurdist
 
 The visual pipeline uses no text-to-image or text-to-video generation. The model writes original SVG vector source and scene instructions; deterministic code renders and animates them.
 
-Local synthetic narration is implemented with Kokoro-82M because the operator requested automated narration. If the operator intends “no AI-generated media” to prohibit synthetic audio as well as generated images/video, disable Kokoro and substitute recorded narration. This is the one remaining interpretation to confirm before treating TTS as a permanent rule.
+Local synthetic narration is implemented with Kokoro-82M because automated narration was requested. If the operator intends “no AI-generated media” to prohibit synthetic audio as well as generated images/video, disable Kokoro and substitute recorded narration.
 
-## What the repository currently implements
+## Implemented components
 
-- `AGENTS.md`: model-facing entry point and precedence rules.
-- `studio/knowledge.py`: loads the complete Markdown knowledge library locally and injects the Constitution plus stage-relevant bibles and role prompts into each model call.
-- `studio/model.py`: loads Qwen3.5-9B using the current Hugging Face Transformers main branch, 4-bit NF4 quantization, and thinking-mode generation.
-- `studio/pipeline.py`: live research brief → ideas → story architecture → separate scriptwriting → written-story revision → storyboard → production direction → SVG assets.
-- `studio/storage.py`: creates episode folders, stores stage artifacts, and maintains a manifest.
-- `studio/audio.py`: local Kokoro narration, generated on CPU to avoid competing with the resident LLM for GPU memory.
-- `studio/renderer.py`: deterministic Python/Pillow/CairoSVG layer animation from model-authored SVG assets and shot timing.
-- `studio/assemble.py`: FFmpeg video/audio assembly and objective export diagnostics.
-- `notebooks/Studio_Colab.ipynb`: persistent Drive setup, repository sync, model load, idea generation, episode production, rendering, narration, and final MP4 display.
+- AGENTS.md: model-facing entry point and precedence rules.
+- studio/knowledge.py: loads the Markdown knowledge library locally and injects the Constitution, current project state, Creative Bible, relevant stage bibles, and role prompts.
+- studio/model.py: loads Qwen3.5-9B Q4_K_M GGUF through llama.cpp, offloading all model layers to one GPU.
+- studio/research.py: lightweight DDGS search adapter.
+- studio/pipeline.py: research brief → ideas → story architecture → scriptwriting → written-story revision → storyboard → production plan → SVG assets.
+- studio/storage.py: episode folders, stage artifacts, and manifests.
+- studio/audio.py: local Kokoro narration, generated on CPU.
+- studio/renderer.py: deterministic Python/Pillow/CairoSVG vector animation.
+- studio/assemble.py: FFmpeg audio/video assembly and objective technical diagnostics.
+- notebooks/Studio_Kaggle.ipynb: Kaggle GPU setup, previous-workspace restoration, repository clone, model loading, idea generation, episode production, rendering, narration, and final MP4 display.
+- requirements-kaggle.txt: Kaggle's non-model Python dependencies.
 
-The model and render pipeline have been committed but have not been executed against a live GPU or end-to-end notebook session. A network restriction in the current editing environment prevented cloning the repository for local syntax and runtime checks. Do not claim the first video has rendered yet.
+## Model and storage details
 
-## Current technical references
+The current runtime uses axteam/Qwen3.5-9B-GGUF/Qwen3.5-9B-Q4_K_M.gguf, approximately 5.8 GB. The base model card is https://huggingface.co/Qwen/Qwen3.5-9B; the quantized GGUF repository is https://huggingface.co/axteam/Qwen3.5-9B-GGUF.
 
-Checked on 2026-12-27:
-- Qwen3.5-9B model card and official Transformers instructions: https://huggingface.co/Qwen/Qwen3.5-9B
-- Qwen3.6-27B is a much larger candidate for later hardware; it is not the free-notebook starting model: https://huggingface.co/Qwen/Qwen3.6-27B
-- Hugging Face current Transformers main branch is required by the Qwen3.5 model card: https://github.com/huggingface/transformers
-- Bitsandbytes 4-bit quantization docs: https://huggingface.co/docs/transformers/en/quantization/bitsandbytes
-- Kaggle official GPU availability and quota docs: https://www.kaggle.com/docs/efficient-gpu-usage and https://www.kaggle.com/docs/notebooks
-- Colab free-resource limits: https://research.google.com/colaboratory/faq.html
-- Kokoro-82M official model card and usage: https://huggingface.co/hexgrad/Kokoro-82M
+The runtime uses llama.cpp's embedded GGUF chat template rather than loading the multimodal Transformers processor/vision tower. It sets n_gpu_layers=-1, n_ctx=16384, n_batch=512, and keeps the resident model on one GPU. The rest of the production path is CPU-based to conserve accelerator memory.
+
+The Kaggle workspace is /kaggle/working/studio_workspace:
+- model-cache/ holds the downloaded GGUF.
+- projects/ holds idea batches and episode folders.
+- projects/episodes/<id>/ holds scripts, storyboard, SVGs, audio, renders, export, logs, and manifests.
+
+Kaggle's current documentation describes up to 20 GB of notebook output under /kaggle/working, which can be attached as an input to a future notebook. After a production run, save a notebook version and attach the latest output through Input → Add Input → Notebooks next time. The notebook restores the model cache and project files into the writable workspace. Keep the combined workspace below the output limit.
+
+## Current runtime research snapshot — 2026-12-27
+
+- Kaggle Notebook docs: P100 and T4 x2 GPU options; 12-hour execution sessions; up to 20 GB saved /kaggle/working output: https://www.kaggle.com/docs/notebooks
+- Kaggle GPU guide: weekly GPU use quota around 30 hours, sometimes higher depending on demand: https://www.kaggle.com/docs/efficient-gpu-usage
+- Qwen3.5-9B model card and architecture docs: https://huggingface.co/Qwen/Qwen3.5-9B and https://huggingface.co/docs/transformers/model_doc/qwen3_5
+- Q4_K_M GGUF quantization (5.8 GB): https://huggingface.co/axteam/Qwen3.5-9B-GGUF
+- llama.cpp Python CUDA wheels and install instructions: https://github.com/abetlen/llama-cpp-python
+- Kokoro TTS model card: https://huggingface.co/hexgrad/Kokoro-82M
+- DDGS metasearch package: https://github.com/deedy5/ddgs
 - Blender Python API: https://docs.blender.org/api/current/
-- FFmpeg project: https://github.com/FFmpeg/FFmpeg
+- FFmpeg: https://github.com/FFmpeg/FFmpeg
 
-These are dated snapshots, not permanent assumptions. Verify them before changing dependencies or infrastructure.
+Free GPU access and weekly quotas remain subject to Kaggle availability. These are dated snapshots, not guarantees.
 
-## Knowledge handling
+## What is not yet verified
 
-GitHub is the canonical source for the Constitution, bibles, prompts, schemas, and code. The notebook clones/syncs the repository into `Google Drive/MyDrive/FictionalAnimationStudio/source`. The model reads those files locally; it does not need to fetch the repository for every video.
-
-The knowledge loader caches every Markdown document in memory. Each generation call receives the Constitution, the Creative Bible, the relevant stage bibles, and the exact role prompt. Unrelated technical documentation remains locally accessible but is not injected into every prompt, conserving context and memory.
-
-There is no scheduled research workflow or automatic recurring issue creation. Updates are on demand or when an active implementation decision requires current verification.
+- No successful model load has been confirmed on the operator's Kaggle account.
+- The llama-cpp-python CUDA wheel has not been installed in the live Kaggle environment.
+- The current GGUF's embedded chat template has not yet been exercised in the notebook.
+- DDGS live search has not yet been exercised inside Kaggle.
+- Kokoro pronunciation/voice has not yet been listened to by the operator.
+- SVG rendering, audio generation, and final FFmpeg assembly have not yet completed in a live notebook run.
+- No first pilot video has been produced.
+- No channel name or logo has been finalized.
 
 ## Next actions
 
-1. Open the Colab notebook and run the setup/model-load cells on an assigned GPU.
-2. Run one complete episode and resolve any model-loading, SVG, TTS, or FFmpeg compatibility problems found in the actual runtime.
-3. Watch the draft and decide what should change; the system must not grade or approve it.
-4. Improve SVG asset quality, character reuse, scene transitions, and timing based on the operator's direction.
-5. Improve source quality filters and add direct source-page reading where snippets are insufficient; the current DDGS adapter supplies search-result titles and snippets.
-6. Consider Kaggle as an alternate runtime after the Colab version works, keeping the same Drive/repository/project layout where practical.
+1. Download notebooks/Studio_Kaggle.ipynb and import it into Kaggle Notebooks.
+2. In Kaggle Notebook Settings, enable Internet and select a GPU accelerator.
+3. Run the cells through model loading; resolve any wheel or model-load problem shown by the actual Kaggle environment.
+4. Run idea generation and select an idea, then run one complete episode.
+5. Watch the resulting MP4 and decide what should change; the system must not grade or approve it.
+6. Save the notebook output and attach that output as input in future sessions so the model cache and episode projects persist.
+7. Improve quality/throughput after the first real draft, guided by the operator's decisions.
 
 ## New-session handoff
 
-Start at README.md, then read this file, AGENTS.md, the Studio Constitution, relevant bibles, architecture, prompts, schemas, and ROADMAP.md. Continue with the Next actions above. Verify the actual code and GPU behavior before claiming successful inference or rendering. The operator alone decides the quality and publication status of a completed video.
+Start at README.md, then read this file, AGENTS.md, the Studio Constitution, relevant bibles, architecture, prompts, schemas, and ROADMAP.md. Open the Kaggle notebook and continue with the Next actions above. Verify actual code and GPU behavior before claiming successful inference or rendering. The operator alone decides the quality and publication status of a completed video.

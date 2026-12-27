@@ -25,3 +25,5 @@
 - GPU execution and end-to-end rendering have not yet been verified or implemented.
 
 - Expanded the first pipeline through SVG vector assets, deterministic animation, Kokoro narration, and FFmpeg assembly; updated handoff to mark live execution as pending.
+
+- Added a lightweight DDGS search adapter and local-model research-brief stage; idea generation can now use current source snippets instead of relying only on model memory.

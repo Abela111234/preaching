@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-27 — First live Kaggle GPU run initiated
+- Recorded the operator's confirmation that the Kaggle notebook GPU accelerator is now enabled; actual device visibility is still pending code-cell verification.
+- Added docs/11-kaggle-first-run-log.md with the exact code-cell sequence (2 → 4 → 6 → 8), stopping point before episode production, expected outputs, failure safeguards, checklist, and new-chat handoff.
+- Updated README.md and CURRENT_STATE.md to resume from the live-run log instead of repeating Kaggle setup or assuming unverified runtime success.
+- No CUDA installation, model inference, live research, narration, rendering, or pilot success is claimed until notebook output confirms it.
+
 ## 2026-12-27 — Runtime safeguards and resumable generation
 - Check llama.cpp GPU-offload support before downloading the 5.78 GB GGUF, avoiding a large download when the Python binding is CPU-only or cannot access CUDA.
 - Add a minimal chat-inference smoke test immediately after model loading to validate the GGUF chat template before production calls.

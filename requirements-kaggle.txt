@@ -1,0 +1,11 @@
+# Minimal dependencies for the Kaggle notebook.
+# The CUDA-enabled llama-cpp-python wheel is installed separately in the notebook.
+# Keep Kaggle's preinstalled torch/CUDA stack; do not upgrade torch.
+huggingface-hub
+ddgs>=9.16.1
+jsonschema
+Pillow
+CairoSVG
+kokoro>=0.9.4
+soundfile
+numpy

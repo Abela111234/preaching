@@ -1,0 +1,39 @@
+name: Weekly studio research review
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  open-weekly-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create weekly research review issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          review_date="$(date -u +%F)"
+          title="Weekly studio research refresh — $review_date"
+          gh issue create --title "$title" --body-file - <<'EOF'
+          ## Weekly studio research refresh
+
+          This issue is a reminder to refresh the studio's volatile assumptions. It does not automatically alter documentation.
+
+          - [ ] Check open-weight LLM releases, licenses, quantization, and hardware needs.
+          - [ ] Check Kaggle and Google Colab free GPU availability, quotas, and session behavior.
+          - [ ] Check Blender, FFmpeg, Python, and TTS releases and compatibility.
+          - [ ] Check short-form storytelling and creator-format developments from dated sources.
+          - [ ] Recheck distribution/monetization information only when a project decision depends on it.
+          - [ ] Update docs/08-model-and-runtime-research.md if evidence changes.
+          - [ ] Update docs/09-research-and-maintenance.md if the maintenance process changes.
+          - [ ] Update CURRENT_STATE.md and CHANGELOG.md when decisions or project status change.
+
+          Prefer official or primary sources. Record URLs and retrieval dates. Do not change the stack merely because a tool is new. Do not add an AI judge, creative score, or automatic publishability decision.
+          EOF

@@ -21,7 +21,7 @@ These are role-specialized calls to one shared model, not separate trained agent
 A local LLM does not automatically know current events. For current trends, model releases, platform limits, or real-world facts, provide current source material through a retrieval/research step.
 
 Separate:
-- Research retrieval: official docs, web search, model cards, release notes, creator reports.
+- Research retrieval: DDGS metasearch results, official docs, web search, model cards, release notes, creator reports. The current first pass provides titles and snippets; direct page extraction can be added where the snippet is not enough.
 - Local reasoning: summarize source packets, develop story angles, draft scripts, and create structured outputs.
 
 Record source URL, publisher/title, published or updated date when available, retrieval date, and supported claim. Fictional stories may use real-world research for inspiration but must distinguish fact from invention.

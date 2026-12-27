@@ -47,6 +47,10 @@ The operator alone decides whether a completed video is good, finished, publisha
 
 Never assign a score to a completed video. Never approve or reject a video. Never make a publishability decision. Objective technical diagnostics are allowed, but must be stated as facts only.
 
+## Operational session memory
+
+The repository is the durable handoff across notebook resets and ChatGPT context-window limits. For live runtime work, consult and update `docs/11-kaggle-first-run-log.md` alongside `CURRENT_STATE.md` and `CHANGELOG.md`. Record only milestones the operator has actually reported or that are evidenced by captured notebook output; distinguish user-reported UI state from verified runtime behavior. Keep the exact next action, notebook cell, unresolved error, and any saved workspace/project path explicit. A future session must resume from the first unchecked item rather than restart completed steps. Never claim a model, search, audio, render, or export stage succeeded without its actual result.
+
 ## Working method
 
 Use deliberate multi-pass creativity:

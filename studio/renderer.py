@@ -93,7 +93,8 @@ def _caption(image: Image.Image, text: str) -> None:
     text = str(text).strip()
     if not text:
         return
-    overlay = Image.new("RGBA", image.size, (0, 0, 0, 0))\n    draw = ImageDraw.Draw(overlay)
+    overlay = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
     font = _font(max(30, image.width // 25))
     max_width = int(image.width * 0.84)
     lines = _wrap_text(draw, text, font, max_width)
@@ -118,6 +119,7 @@ def _caption(image: Image.Image, text: str) -> None:
         draw.text((x + 2, y + 3), line, font=font, fill=(0, 0, 0, 220))
         draw.text((x, y), line, font=font, fill=(255, 255, 255, 255))
         y += line_h
+    image.paste(overlay, (0, 0), overlay)
 
 
 class SVGAnimationRenderer:

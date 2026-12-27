@@ -47,6 +47,10 @@ class StudioConfig:
             "temperature": 0.65, "top_p": 0.9, "top_k": 20,
             "repetition_penalty": 1.0, "max_new_tokens": 6500
         },
+        "assets": {
+            "temperature": 0.7, "top_p": 0.9, "top_k": 20,
+            "repetition_penalty": 1.0, "max_new_tokens": 7000
+        },
         "repair": {
             "temperature": 0.2, "top_p": 0.8, "top_k": 10,
             "repetition_penalty": 1.0, "max_new_tokens": 6500

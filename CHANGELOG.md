@@ -37,3 +37,5 @@
 - Moved model cache and episode artifacts into a persistent Kaggle workspace.
 - Removed the old Colab notebook and its Transformers/bitsandbytes requirements.
 - Live GPU/model/render execution remains unverified.
+
+- Updated AGENTS.md and the local knowledge loader so the model reads the entire project handbook locally and injects only stage-relevant material into each call.

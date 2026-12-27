@@ -55,7 +55,7 @@ Read [The Studio Constitution](docs/01-studio-constitution.md).
 
 Open the [Google Colab notebook](https://colab.research.google.com/github/Abela111234/preaching/blob/main/notebooks/Studio_Colab.ipynb). It clones this repository into persistent Google Drive storage. The model reads the local copies of AGENTS.md, the Constitution, and the stage-relevant bibles; the full document library remains available to the runtime.
 
-The first implementation runs Qwen3.5-9B in 4-bit mode and produces ideas, a developed story/script, a revision pass on the written story, a storyboard, and a production-direction package. It does not yet render the final animation or generate audio; those are the next engineering stages.
+The first implementation runs Qwen3.5-9B in 4-bit mode and produces ideas, a developed story/script, a revision pass on the written story, a storyboard, and a production-direction package. It also generates SVG vector source, renders 2D motion graphics, creates local Kokoro narration, and assembles a draft MP4 through FFmpeg.
 
 ## Read in this order
 
@@ -99,7 +99,6 @@ A future assistant must inspect the actual repository before claiming that code 
 - CURRENT_STATE.md — session handoff and current truth.
 - ROADMAP.md — implementation order.
 - CHANGELOG.md — durable decision and implementation history.
-- .github/workflows/ — weekly research-review reminder.
 
 Do not store large model weights, rendered videos, or temporary media in ordinary Git history. Store source, prompts, schemas, documentation, and small reference files here. Put large model caches and video artifacts in persistent external storage and record their paths in project manifests.
 

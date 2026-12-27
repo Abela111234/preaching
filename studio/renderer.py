@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import math
@@ -10,6 +11,30 @@ from pathlib import Path
 from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
+
+
+SOURCE_ARTIFACTS = (
+    "story/final_story.json",
+    "storyboard/storyboard.json",
+    "production/production_plan.json",
+    "assets/vector_assets.json",
+)
+
+
+def source_fingerprint(project_root: str | Path) -> str:
+    """Hash every structured input that affects the deterministic video render."""
+    root = Path(project_root).expanduser().resolve()
+    digest = hashlib.sha256()
+    for relative_path in SOURCE_ARTIFACTS:
+        path = root / relative_path
+        if not path.is_file():
+            raise FileNotFoundError(f"Render source artifact is missing: {path}")
+        digest.update(relative_path.encode("utf-8"))
+        digest.update(b"\\0")
+        with path.open("rb") as source:
+            for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _safe_svg(svg: str) -> str:
@@ -143,6 +168,7 @@ class SVGAnimationRenderer:
         storyboard = json.loads((root / "storyboard/storyboard.json").read_text(encoding="utf-8"))
         plan = json.loads((root / "production/production_plan.json").read_text(encoding="utf-8"))
         asset_data = json.loads((root / "assets/vector_assets.json").read_text(encoding="utf-8"))
+        render_input_fingerprint = source_fingerprint(root)
 
         asset_images: dict[str, Image.Image] = {}
         for asset in asset_data.get("assets", []):
@@ -254,6 +280,7 @@ class SVGAnimationRenderer:
                 "frames_written": frame_count,
                 "duration_seconds": frame_count / self.fps,
                 "technical_status": "rendered",
+                "source_fingerprint": render_input_fingerprint,
             }, indent=2),
             encoding="utf-8",
         )

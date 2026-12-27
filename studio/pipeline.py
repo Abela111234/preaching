@@ -231,6 +231,9 @@ Creative requirements:
         project = EpisodeProject(self.output_root / "episodes", title)
         project.write_text("concept/selected_idea.txt", idea_text)
         project.manifest["model_id"] = self.config.model_id
+        project.manifest["model_file"] = self.config.model_filename
+        project.manifest["model_backend"] = self.config.model_backend
+        project.manifest["context_size"] = self.config.n_ctx
         project.manifest["knowledge_source"] = str(self.repo_root)
         project.manifest["status"] = "story_development"
         project.save_manifest()

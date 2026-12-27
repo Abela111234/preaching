@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+.venv/
+venv/
+projects/
+outputs/
+studio_workspace/
+hf_cache/
+.cache/
+*.mp4
+*.wav
+*.mp3
+*.flac

@@ -40,8 +40,10 @@ This roadmap tracks implementation truth. A checked item means the code/document
 - [ ] Reduce generation and rendering time without unnecessarily reducing creative range.
 
 ## Phase 4 — Research and story diversity
-- [ ] Add a current-source retrieval step for trends and factual inspiration.
-- [ ] Save source packets and distinguish real facts from fictional inventions.
+- [x] Add a lightweight live-search adapter and source packet.
+- [x] Synthesize search snippets into a structured research brief and pass it into premise generation.
+- [ ] Add direct source-page extraction where snippets are insufficient.
+- [ ] Improve source quality filters and diversify search queries.
 - [ ] Improve long-term episode memory and premise variation.
 - [ ] Keep model/runtime research on demand rather than scheduled.
 

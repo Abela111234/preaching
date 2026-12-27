@@ -102,7 +102,7 @@ class StudioPipeline:
         if not self.output_root.exists():
             return "No previous episodes are recorded."
         projects = sorted(
-            self.output_root.glob("*/manifest.json"),
+            self.output_root.rglob("manifest.json"),
             key=lambda path: path.stat().st_mtime,
             reverse=True,
         )

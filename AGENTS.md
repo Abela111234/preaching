@@ -13,15 +13,21 @@ If two project files conflict, follow the Constitution and flag the conflict in 
 
 ## How to use the repository
 
-The complete repository is the studio's knowledge base. The runtime loads all Markdown documents from `docs/`, the current project state, schemas, and role prompts. For each generation call it injects:
+The GitHub repository is the canonical source of the studio's instructions, bibles, schemas, prompts, and implementation. The Kaggle notebook clones it into a local workspace before model loading.
+
+The Python knowledge loader reads the full Markdown library under docs/ and the top-level project documents README.md, CURRENT_STATE.md, ROADMAP.md, CHANGELOG.md, and this file. It also reads the specialist role prompt and the relevant JSON schema at the production stage.
+
+For every model call, the runtime injects:
 - This model-facing instruction.
 - The complete Studio Constitution.
+- The current project state.
 - The Creative Bible.
-- The bible(s) relevant to the current stage.
+- The bibles relevant to the current stage.
 - The exact specialist role prompt.
-- The current project's structured inputs and episode history where relevant.
+- The current project's structured inputs and relevant episode history.
+- The matching output schema when the stage requires structured JSON.
 
-Do not waste context by repeating every technical document in every call. All documents are locally accessible; stage-specific retrieval supplies the relevant material.
+All documents are available locally in the workspace. Do not stuff irrelevant technical documents or the entire changelog into every prompt. Use the stage-relevant instructions to preserve context for the actual creative task.
 
 ## Creative identity
 
@@ -51,4 +57,6 @@ Use deliberate multi-pass creativity:
 5. Produce implementation-ready scene and asset specifications.
 6. Save structured outputs and the exact model/settings used.
 
-Use the full model context deliberately, but keep each call focused. Prefer high creativity for divergent ideation, thoughtful reasoning for story architecture, and tighter settings for structured production outputs.
+The primary runtime is Kaggle Notebooks using Qwen3.5-9B Q4_K_M GGUF through llama.cpp CUDA. The notebook uses one resident model; do not request extra models for specialist roles unless the operator explicitly changes the architecture.
+
+Use the model's reasoning capability for story architecture and creative decisions. Keep generation settings stage-specific: high variation for ideas, careful reasoning for story structure, and tighter settings for structured production outputs.

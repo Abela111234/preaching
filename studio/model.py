@@ -131,7 +131,7 @@ class QwenRuntime:
         output = (message.get("content") or "").strip()
         if "</think>" in output:
             output = output.rsplit("</think>", 1)[-1].strip()
-        output = re.sub(r"^\\s*<think>[\\s\\S]*?</think>\\s*", "", output).strip()
+        output = re.sub(r"^\s*<think>[\s\S]*?</think>\s*", "", output).strip()
         if not output:
             raise RuntimeError(
                 "The model loaded but the chat smoke test returned no visible text. "

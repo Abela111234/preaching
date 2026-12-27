@@ -78,7 +78,7 @@ The runtime does not waste context by stuffing every technical document into eve
 
 Research → ideas → story architecture → scriptwriting → written-story revision → storyboard → SVG assets → vector animation → narration → FFmpeg assembly → technical diagnostics → draft delivery.
 
-The system is built once. Each new video is a new project run, not a rebuild.
+The system is built once. Each new video is a new project run, not a rebuild. If creative generation is interrupted, call `studio.resume_episode(<episode-folder>)`; valid saved stage outputs are checked against their JSON schemas and reused.
 
 ## Repository structure
 

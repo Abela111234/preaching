@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 from typing import Any
 
@@ -61,14 +63,17 @@ class KokoroNarrator:
 
         if not combined:
             raise ValueError("No narration segments produced audio.")
+        script_fingerprint = hashlib.sha256(
+            json.dumps(script_segments, ensure_ascii=False, sort_keys=True).encode("utf-8")
+        ).hexdigest()
         final_audio = np.concatenate(combined)
         output_path = target / "narration.wav"
         sf.write(output_path, final_audio, sample_rate)
-        import json
         (target / "narration_manifest.json").write_text(
             json.dumps({
                 "model": "hexgrad/Kokoro-82M",
                 "voice": self.voice,
+                "script_sha256": script_fingerprint,
                 "language": "American English",
                 "sample_rate": sample_rate,
                 "segments": segment_records,

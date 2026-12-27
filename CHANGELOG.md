@@ -10,3 +10,5 @@
 - Explicitly reserved all creative judgement of completed videos to the human operator.
 - Added a weekly research-review reminder workflow.
 - No production code or pilot video has been implemented.
+
+- Hardened weekly research workflow to avoid duplicate open review issues and added GitHub's schedule inactivity caveat.

@@ -83,7 +83,7 @@ Free GPU access and weekly quotas remain subject to Kaggle availability. These a
 
 ## What is not yet verified
 
-**Automated source checks:** Python compilation and unit tests passed on Python 3.10, 3.11, and 3.12 in [GitHub Actions run 20](https://github.com/Abela111234/preaching/actions/runs/52109058909). This covers the runtime helpers, saved-stage recovery, render fingerprinting, and Kaggle notebook syntax/preflight assertions. It does not test CUDA inference, TTS, or video rendering on Kaggle hardware.
+**Automated source checks:** Python compilation and unit tests passed on Python 3.10, 3.11, and 3.12 in [GitHub Actions run 28](https://github.com/Abela111234/preaching/actions/runs/52109203319). This covers the runtime helpers, saved-stage recovery, render fingerprinting, and Kaggle notebook syntax/preflight assertions. It does not test CUDA inference, TTS, or video rendering on Kaggle hardware.
 
 - No successful model load has been confirmed on the operator's Kaggle account; the new llama.cpp GPU-offload check and post-load chat smoke test still need a live Kaggle run.
 - The llama-cpp-python CUDA wheel has not been installed in the live Kaggle environment. The notebook now stops on a failed prebuilt wheel by default; compiling llama.cpp from source requires an explicit `ALLOW_SOURCE_BUILD = True` change.

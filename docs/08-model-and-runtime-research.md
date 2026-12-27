@@ -94,13 +94,13 @@ Do not declare a permanent winner from advertised quotas. Benchmark:
 
 Measure complete production throughput, not only LLM tokens per second.
 
-## 6. Narration candidate: Kokoro-82M
+## 6. Live search adapter\n\nThe first research implementation uses the open-source `ddgs` Python package as a keyless metasearch adapter. It can aggregate text-search results from several search backends and returns titles, URLs, and snippets. Official project documentation: https://github.com/deedy5/ddgs and https://pypi.org/project/ddgs/.\n\nThis is a lightweight first pass, not a guarantee of uninterrupted access or complete source extraction. Search engines may rate-limit or block requests, result order varies, and snippets are not enough to substantiate every claim. The system saves raw search results, asks the local research role to extract only supported claims with exact URLs, and records uncertainties. Add direct page extraction for important facts when needed.\n\n## 7. Narration candidate: Kokoro-82M
 
 Model card: https://huggingface.co/hexgrad/Kokoro-82M
 
 The current card lists Apache-2.0 and English TTS. It is a lightweight first candidate. Test naturalness, pronunciation, prosody, expressive range, and reproducibility with the real scripts. If synthetic audio is not permitted, do not use it.
 
-## 7. Animation and assembly
+## 8. Animation and assembly
 
 **Blender:** Current Python API documentation is at https://docs.blender.org/api/current/. Use it for scenes that benefit from 3D staging, rigs, lighting, cameras, or procedural environments. Confirm installed version and API compatibility before generating scripts.
 
@@ -108,6 +108,6 @@ The current card lists Apache-2.0 and English TTS. It is a lightweight first can
 
 **Python:** Pin dependencies after an end-to-end test. Upgrade deliberately rather than during an active production run.
 
-## 8. Model selection rule
+## 9. Model selection rule
 
 No model is permanently selected by reputation. Choose after controlled tests on the actual runtime. Consider story output, structured-output reliability, code assistance, license, memory use, speed, and repeatability. Keep the model adapter replaceable.

@@ -57,6 +57,7 @@ class QwenRuntime:
     def load(self) -> "QwenRuntime":
         try:
             import torch
+            import llama_cpp
             from llama_cpp import Llama
         except ImportError as exc:
             raise RuntimeError(
@@ -66,6 +67,22 @@ class QwenRuntime:
         if not torch.cuda.is_available():
             raise RuntimeError(
                 "Kaggle has not attached a CUDA GPU. In Notebook Settings, set Accelerator to GPU."
+            )
+
+        # Check the llama.cpp build itself before downloading the 5.78 GB model.
+        # torch.cuda.is_available() only verifies PyTorch's CUDA runtime; it does
+        # not prove that llama-cpp-python was compiled with a usable GPU backend.
+        gpu_check = getattr(llama_cpp, "llama_supports_gpu_offload", None)
+        if not callable(gpu_check):
+            raise RuntimeError(
+                "This llama-cpp-python build does not expose its GPU-offload check. "
+                "Reinstall a supported CUDA wheel before downloading the model."
+            )
+        if not gpu_check():
+            raise RuntimeError(
+                "llama-cpp-python has no usable GPU backend. The installed binding is "
+                "probably CPU-only or its CUDA libraries are unavailable. No model was "
+                "downloaded. Reinstall the CUDA wheel and rerun this cell."
             )
 
         model_path = self._resolve_model_file()
@@ -93,6 +110,35 @@ class QwenRuntime:
         print(f"Model loaded in {time.time() - started:.1f}s.")
         print("The resident model is ready for all creative and production roles.")
         return self
+
+    def smoke_test(self) -> str:
+        """Run one tiny end-to-end chat check after loading the model."""
+        if self.model is None:
+            raise RuntimeError("Call load() before smoke_test().")
+
+        response = self.model.create_chat_completion(
+            messages=[
+                {"role": "system", "content": "You are checking that chat inference works. Reply briefly."},
+                {"role": "user", "content": "Reply with exactly the word READY."},
+            ],
+            temperature=0.1,
+            top_p=0.9,
+            top_k=20,
+            max_tokens=128,
+            stream=False,
+        )
+        message = response.get("choices", [{}])[0].get("message", {})
+        output = (message.get("content") or "").strip()
+        if "</think>" in output:
+            output = output.rsplit("</think>", 1)[-1].strip()
+        output = re.sub(r"^\\s*<think>[\\s\\S]*?</think>\\s*", "", output).strip()
+        if not output:
+            raise RuntimeError(
+                "The model loaded but the chat smoke test returned no visible text. "
+                "Check the GGUF chat template and llama.cpp compatibility."
+            )
+        print("Chat inference smoke test passed:", output[:160].replace("\\n", " "))
+        return output
 
     def generate(
         self,

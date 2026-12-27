@@ -12,7 +12,7 @@ ROLE_HEADINGS = {
     "script": "Scriptwriter",
     "revision": "Revision assistant",
     "storyboard": "Storyboard director",
-    "assets": "Asset planner",
+    "assets": "Asset designer",
     "animation": "Animation engineer",
     "production": "Production coordinator",
 }

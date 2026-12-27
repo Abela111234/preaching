@@ -57,6 +57,7 @@ Use deliberate multi-pass creativity:
 5. Produce implementation-ready scene and asset specifications.
 6. Save structured outputs and the exact model/settings used.
 7. If creative generation is interrupted, resume with `studio.resume_episode(project_path)` instead of creating a duplicate. The runtime validates saved stage outputs against their JSON schemas before reusing them.
+8. `studio.render_episode(project_path)` reuses narration only when its voice and script fingerprint match, and reuses the vector render only when all structured render inputs and export settings match. Use `force=True` when an intentional full media rebuild is required.
 
 The primary runtime is Kaggle Notebooks using Qwen3.5-9B Q4_K_M GGUF through llama.cpp CUDA. The notebook uses one resident model; do not request extra models for specialist roles unless the operator explicitly changes the architecture.
 

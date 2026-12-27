@@ -42,10 +42,11 @@ Local synthetic narration is implemented with Kokoro-82M because automated narra
 
 - AGENTS.md: model-facing entry point and precedence rules.
 - studio/knowledge.py: loads the Markdown knowledge library locally and injects the Constitution, current project state, Creative Bible, relevant stage bibles, and role prompts.
-- studio/model.py: loads Qwen3.5-9B Q4_K_M GGUF through llama.cpp, offloading all model layers to one GPU.
+- studio/model.py: loads Qwen3.5-9B Q4_K_M GGUF through llama.cpp, verifies the llama.cpp GPU backend before downloading weights, offloads all model layers to one GPU, and exposes a small chat-inference smoke test.
 - studio/research.py: lightweight DDGS search adapter.
 - studio/pipeline.py: research brief → ideas → story architecture → scriptwriting → written-story revision → storyboard → production plan → SVG assets.
-- studio/storage.py: episode folders, stage artifacts, and manifests.
+- studio/storage.py: episode folders, stage artifacts, manifests, and reopening existing projects.
+- studio/pipeline.py: validates and reuses completed creative-stage checkpoints; `studio.resume_episode(path)` continues from the first missing or invalid stage.
 - studio/audio.py: local Kokoro narration, generated on CPU.
 - studio/renderer.py: deterministic Python/Pillow/CairoSVG vector animation.
 - studio/assemble.py: FFmpeg audio/video assembly and objective technical diagnostics.
@@ -81,7 +82,7 @@ Free GPU access and weekly quotas remain subject to Kaggle availability. These a
 
 ## What is not yet verified
 
-- No successful model load has been confirmed on the operator's Kaggle account.
+- No successful model load has been confirmed on the operator's Kaggle account; the new llama.cpp GPU-offload check and post-load chat smoke test still need a live Kaggle run.
 - The llama-cpp-python CUDA wheel has not been installed in the live Kaggle environment.
 - The current GGUF's embedded chat template has not yet been exercised in the notebook.
 - DDGS live search has not yet been exercised inside Kaggle.
@@ -94,7 +95,7 @@ Free GPU access and weekly quotas remain subject to Kaggle availability. These a
 
 1. Download notebooks/Studio_Kaggle.ipynb and import it into Kaggle Notebooks.
 2. In Kaggle Notebook Settings, enable Internet and select a GPU accelerator.
-3. Run the cells through model loading; resolve any wheel or model-load problem shown by the actual Kaggle environment.
+3. Run the cells through model loading; the notebook now verifies CUDA offload before downloading the model and runs one tiny chat smoke test immediately after loading. Resolve any wheel or model-load problem shown by the actual Kaggle environment.
 4. Run idea generation and select an idea, then run one complete episode.
 5. Watch the resulting MP4 and decide what should change; the system must not grade or approve it.
 6. Save the notebook output and attach that output as input in future sessions so the model cache and episode projects persist.

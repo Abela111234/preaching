@@ -93,7 +93,7 @@ def _caption(image: Image.Image, text: str) -> None:
     text = str(text).strip()
     if not text:
         return
-    draw = ImageDraw.Draw(image, "RGBA")
+    overlay = Image.new("RGBA", image.size, (0, 0, 0, 0))\n    draw = ImageDraw.Draw(overlay)
     font = _font(max(30, image.width // 25))
     max_width = int(image.width * 0.84)
     lines = _wrap_text(draw, text, font, max_width)

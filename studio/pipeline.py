@@ -256,6 +256,23 @@ Return the full structure required by the schema. Include:
         )
         project.complete_stage("story_draft")
 
+        scriptwriter_prompt = f"""Act as the studio's dedicated scriptwriter.
+
+Rewrite the narration script in the story package below so it sounds natural when spoken aloud and creates a strong short-form viewing experience.
+
+Preserve the story's premise, characters, causal beats, fictional rules, source notes, and ending. You may rephrase narration, adjust sentence order, add concise transitions, and remove spoken exposition that the visuals can carry. Keep the straight-faced explanatory voice and clear escalating chain of events.
+
+Return the COMPLETE story package in the required schema. Do not add commentary or scores.
+
+STORY PACKAGE:
+{json.dumps(story, ensure_ascii=False, indent=2)}
+"""
+        scripted_story = self._call_json(
+            "story", "script", scriptwriter_prompt, "story.schema.json",
+            project=project, output_name="story/scripted_story.json"
+        )
+        project.complete_stage("scriptwriting")
+
         revision_prompt = f"""Act as the studio's story editor. Revise the written story package below before it reaches storyboarding.
 
 Look specifically for:
@@ -269,7 +286,7 @@ Look specifically for:
 Make substantive improvements where useful. Preserve the core premise unless it prevents the story from working. Do not provide numerical scores. Return the COMPLETE revised package in the required schema, not just feedback.
 
 DRAFT STORY PACKAGE:
-{json.dumps(story, ensure_ascii=False, indent=2)}
+{json.dumps(scripted_story, ensure_ascii=False, indent=2)}
 """
         final_story = self._call_json(
             "revision", "revision", revision_prompt, "story.schema.json",

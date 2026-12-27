@@ -81,7 +81,7 @@ class StudioKnowledge:
         raise ValueError(f"Role section not found: {role_name}")
 
     def context_for(self, stage: str) -> str:
-        selected = ["AGENTS.md", "docs/01-studio-constitution.md", "docs/02-creative-bible.md"]
+        selected = ["AGENTS.md", "CURRENT_STATE.md", "docs/01-studio-constitution.md", "docs/02-creative-bible.md"]
         selected.extend(STAGE_DOCUMENTS.get(stage, []))
         # Keep first occurrence while preserving order.
         selected = list(dict.fromkeys(selected))

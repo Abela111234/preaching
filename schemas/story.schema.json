@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Studio Story Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project_id", "working_title", "fictional_premise", "protagonist", "story_beats", "ending", "script", "research_notes"],
+  "properties": {
+    "project_id": { "type": "string" },
+    "working_title": { "type": "string" },
+    "target_duration_seconds": { "type": ["integer", "null"], "minimum": 1 },
+    "fictional_premise": { "type": "string" },
+    "fictional_world_rules": { "type": "array", "items": { "type": "string" } },
+    "protagonist": {
+      "type": "object",
+      "required": ["name_or_id", "goal"],
+      "properties": {
+        "name_or_id": { "type": "string" },
+        "goal": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "characters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "role"],
+        "properties": {
+          "id": { "type": "string" },
+          "role": { "type": "string" },
+          "description": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "story_beats": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "event", "cause", "consequence"],
+        "properties": {
+          "id": { "type": "string" },
+          "event": { "type": "string" },
+          "cause": { "type": "string" },
+          "consequence": { "type": "string" },
+          "visual_note": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "ending": {
+      "type": "object",
+      "required": ["payoff", "setup_connection"],
+      "properties": {
+        "payoff": { "type": "string" },
+        "setup_connection": { "type": "string" },
+        "final_image": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "script": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["segment_id", "text"],
+        "properties": {
+          "segment_id": { "type": "string" },
+          "text": { "type": "string" },
+          "estimated_start_seconds": { "type": ["number", "null"] },
+          "estimated_end_seconds": { "type": ["number", "null"] },
+          "pronunciation_notes": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "research_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["claim_or_detail", "classification"],
+        "properties": {
+          "claim_or_detail": { "type": "string" },
+          "classification": { "enum": ["source-backed fact", "fictional invention", "speculation"] },
+          "source_url": { "type": ["string", "null"], "format": "uri" },
+          "retrieved_at": { "type": ["string", "null"], "format": "date-time" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "operator_notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -19,6 +19,7 @@ This roadmap tracks implementation truth. A checked item means the code or noteb
 - [x] Add Python stage orchestration and JSON schemas.
 - [x] Add episode folders, manifests, and per-stage persistence.
 - [x] Resume interrupted creative generation from validated saved stage outputs.
+- [x] Reuse narration and full vector renders when source fingerprints and export settings match.
 - [x] Add lightweight Python CI and CPU-only unit tests for the runtime and checkpoint recovery.
 - [x] Add live search and a structured research brief.
 - [x] Add a Kaggle notebook with workspace restoration.

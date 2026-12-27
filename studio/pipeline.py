@@ -372,7 +372,7 @@ FINAL STORY:
 
 Create a shot-by-shot plan. The first shot must communicate the premise immediately. Vary framing and movement. Every shot needs one dominant readable action. Use visual metaphors and reveal information visually instead of placing every explanation in narration.
 
-Return the complete storyboard schema. Use a 9:16 canvas, 1080x1920, 30 fps as the starting target. Timing must be continuous, with shots in narrative order. Narration segment IDs must match the final story package. Asset IDs must be stable and reusable within the episode.
+Return the complete storyboard schema. Use a 9:16 canvas, 1080x1920, 24 fps for the initial resource-conscious render baseline. Timing must be continuous, with shots in narrative order. Narration segment IDs must match the final story package. Asset IDs must be stable and reusable within the episode.
 """
         storyboard = self._stage_json(
             project, "storyboard", "storyboard", "storyboard", storyboard_prompt,

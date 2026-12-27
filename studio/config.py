@@ -5,27 +5,25 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 
-DEFAULT_MODEL_ID = "Qwen/Qwen3.5-9B"
+DEFAULT_MODEL_ID = "axteam/Qwen3.5-9B-GGUF"
+DEFAULT_MODEL_FILE = "Qwen3.5-9B-Q4_K_M.gguf"
 
 
 @dataclass
 class StudioConfig:
     model_id: str = field(default_factory=lambda: os.getenv("STUDIO_MODEL_ID", DEFAULT_MODEL_ID))
+    model_filename: str = field(default_factory=lambda: os.getenv("STUDIO_MODEL_FILE", DEFAULT_MODEL_FILE))
+    model_backend: str = "llama.cpp"
     output_root: Path = field(
         default_factory=lambda: Path(os.getenv("STUDIO_OUTPUT_ROOT", "projects")).expanduser()
     )
     cache_dir: Path = field(
-        default_factory=lambda: Path(os.getenv("HF_HOME", "/content/hf_cache")).expanduser()
+        default_factory=lambda: Path(os.getenv("STUDIO_MODEL_CACHE", "model-cache")).expanduser()
     )
-    load_in_4bit: bool = field(
-        default_factory=lambda: os.getenv("STUDIO_4BIT", "1").strip().lower() not in {"0", "false", "no"}
-    )
-    max_input_tokens: int = 18000
-    trust_remote_code: bool = False
+    n_ctx: int = 16384
+    n_gpu_layers: int = -1
+    n_threads: int = 4
 
-    # Qwen's model card recommends temperature=1.0, top_p=0.95 and top_k=20
-    # for general thinking-mode tasks. Structured production stages use a
-    # slightly narrower temperature to improve format adherence.
     generation_profiles: dict = field(default_factory=lambda: {
         "research": {
             "temperature": 0.45, "top_p": 0.9, "top_k": 20,

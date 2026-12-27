@@ -18,6 +18,7 @@ ROLE_HEADINGS = {
 }
 
 STAGE_DOCUMENTS = {
+    "research": ["docs/02-creative-bible.md", "docs/03-story-bible.md", "docs/08-model-and-runtime-research.md", "docs/09-research-and-maintenance.md"],
     "ideas": ["docs/02-creative-bible.md", "docs/03-story-bible.md"],
     "story": ["docs/02-creative-bible.md", "docs/03-story-bible.md"],
     "revision": ["docs/02-creative-bible.md", "docs/03-story-bible.md"],

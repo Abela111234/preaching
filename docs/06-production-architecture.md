@@ -10,7 +10,7 @@ Research → concept → story → script → storyboard → asset manifest → 
 
 ## 3. One model, multiple roles
 
-Start with one loaded open-weight instruct model and use separate prompts, context packets, and output schemas for each role. This avoids loading multiple models at once on a limited GPU.
+Start with one loaded Qwen3.5-9B Q4_K_M GGUF through llama.cpp CUDA and use separate prompts, context packets, and output schemas for each role. This avoids loading multiple models at once on a limited GPU.
 
 Roles may include research analyst, premise generator, story architect, scriptwriter, storyboard director, asset planner, animation engineer, and production coordinator.
 
@@ -100,7 +100,7 @@ Do not rely on a notebook's temporary filesystem. Persist work after every stage
 
 Use CPU for prompts, project files, and preparation whenever practical. Use GPU for LLM inference and GPU rendering only when needed.
 
-Kaggle and Colab are execution environments, not permanent model hosting. Keep provider-specific setup isolated so the runtime can be swapped without rewriting the creative system.
+Kaggle is the primary execution environment, not a permanent model server. The GGUF model cache and episode projects are saved in the notebook output workspace and reattached as an input in a later session. Keep provider-specific setup isolated so another runtime can be added without rewriting the creative system.
 
 ## 13. Diagnostics only
 

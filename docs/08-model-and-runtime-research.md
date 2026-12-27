@@ -1,113 +1,121 @@
 # Model and Runtime Research
 
 **Research snapshot:** 2026-12-27  
-**Status:** Candidates only; no candidate has been benchmarked on the operator's actual account.
-
-This page must be refreshed before implementation decisions. Model names, free GPU quotas, and package compatibility change.
+**Primary runtime:** Kaggle Notebooks  
+**Primary model:** Qwen3.5-9B Q4_K_M GGUF  
+**Status:** Configured in code; live Kaggle GPU execution remains unverified.
 
 ## 1. Main model requirements
 
-The LLM must generate unusual original premises, maintain causal chains, write natural spoken English, create non-obvious endings, follow constraints, produce reliable JSON/storyboards, and assist with Python/Blender/FFmpeg code.
+The LLM handles original premise generation, causal storytelling, scriptwriting, written-story revision, structured storyboards, vector asset source, and animation/production instructions.
 
-Do not select solely from general benchmark rankings. Use the studio's own test prompts.
+Use one resident model with different prompts and generation profiles for specialist roles.
 
-## 2. First candidates
+## 2. Base model
 
-### Qwen3.5-9B
+**Qwen/Qwen3.5-9B**
 
-Model card: https://huggingface.co/Qwen/Qwen3.5-9B
+Official Hugging Face model card: https://huggingface.co/Qwen/Qwen3.5-9B
 
-The current Hugging Face model card lists Apache-2.0 licensing, 9B language-model parameters, native 262,144-token context, and compatibility with Transformers, vLLM, SGLang, and KTransformers.
+The model card lists Apache-2.0 licensing and 9B parameters. The model is natively multimodal, but this studio uses its text generation capability only. We do not load its vision tower because the studio does not use generated or interpreted images in its creative pipeline.
 
-Why test it: a plausible quantized starting point for a constrained notebook environment, with enough capacity to test as the central writer/planner.
+Official Qwen3.5 architecture documentation: https://huggingface.co/docs/transformers/model_doc/qwen3_5
 
-Caveats: long advertised context does not mean a free GPU can run at that context length. Weight memory is not the entire memory requirement; KV cache, activations, CUDA, and runtime overhead also matter. Test the exact quantization and library versions.
+## 3. Quantized model file
 
-### Qwen3.6-27B
+**Repository:** https://huggingface.co/axteam/Qwen3.5-9B-GGUF  
+**File:** Qwen3.5-9B-Q4_K_M.gguf  
+**Approximate size:** 5.8 GB  
+**Format:** GGUF, Q4_K_M, for llama.cpp.
 
-Model card: https://huggingface.co/Qwen/Qwen3.6-27B
+The quantized repository identifies the original Qwen3.5-9B checkpoint and provides a 5.8 GB Q4_K_M file with the original chat template embedded in GGUF metadata.
 
-A larger candidate for later tests on higher-memory hardware. It is not the first target for a typical free notebook GPU. Test only after the 9B workflow is stable or when a suitable accelerator is available.
+This is a post-training quantization, not a fine-tuned model. Q4_K_M is the starting compromise between model capacity, creative performance, download size, and free notebook GPU memory.
 
-### Other candidates
+## 4. Inference backend: llama.cpp
 
-Keep a rolling shortlist of current open-weight instruct models. Check official model card, license, architecture, parameter count, quantized checkpoint provenance, hardware memory needs, custom-code requirements, structured-output/tool support, and relevant benchmark evidence.
+Use llama-cpp-python with a CUDA-enabled wheel. Official install and wheel information:
+https://github.com/abetlen/llama-cpp-python
 
-Trending rank is not a quality guarantee.
+The current wheel documentation lists CUDA 12 wheels supporting NVIDIA compute capability 6.0 and newer. This covers the Kaggle P100 and T4 GPU options listed in Kaggle's notebook documentation.
 
-## 3. Private model benchmark
+The notebook installs from the CUDA 12.5 wheel index:
+https://abetlen.github.io/llama-cpp-python/whl/cu125
 
-Create at least 20 repeatable prompts covering:
-- Absurd business premise.
-- Escalating bureaucracy story.
-- Material/industry-inspired fictional story.
-- Unexpected ending.
-- Strict duration/word budget.
-- Distinctness from supplied previous episode.
-- JSON storyboard.
-- Asset manifest.
-- Blender Python helper.
-- FFmpeg command generation.
+Runtime settings:
+- n_gpu_layers=-1: offload all model layers to one GPU.
+- n_ctx=16384: generous working context while keeping KV-cache memory under control.
+- n_batch=512.
+- n_threads=4.
+- flash_attn=False for a conservative compatibility baseline.
 
-Run identical prompts with identical constraints and record raw outputs, model revisions, decoding settings, latency, token speed, JSON validity, and actual human preference among the candidate outputs if the operator chooses to compare them.
+The GGUF metadata supplies the Qwen chat template; llama.cpp can select the embedded tokenizer chat template automatically. The model's default thinking behavior remains enabled. The system strips the final <think>...</think> block from the returned answer before it reaches downstream stages.
 
-This benchmark selects a useful production model. It is not an automated evaluation of finished videos.
+The 9B Q4 file fits on one 16 GB P100 or T4. A second T4 is not required for the initial implementation.
 
-## 4. Quantization and loading
+## 5. Why GGUF instead of Transformers + bitsandbytes
 
-Start with a practical quantization that fits the actual available VRAM. Compare inference backends only after checking architecture compatibility.
+The previous Colab prototype planned to download the full Transformers checkpoint and quantize it during model loading. That adds unnecessary download, cache, and setup overhead for this text-only use case.
 
-Do not assume bitsandbytes, GPTQ, AWQ, GGUF, or a specific attention backend supports every checkpoint equally. Pin compatible packages after a working test.
+The GGUF path:
+- Downloads a ~5.8 GB quantized file instead of the full-precision checkpoint.
+- Uses llama.cpp CUDA offload directly.
+- Avoids loading the multimodal vision tower.
+- Avoids Transformers and bitsandbytes runtime dependencies.
+- Keeps the model in one resident instance across all production roles.
 
-Load one main model at a time. Use role-specific prompts with a shared model to conserve memory.
+This is the primary architecture now. Do not silently switch back to the old Transformers loader.
 
-## 5. Free compute
+## 6. Kaggle compute
 
-### Kaggle Notebooks
+Official documentation:
+- Notebook resource and output documentation: https://www.kaggle.com/docs/notebooks
+- Efficient GPU usage: https://www.kaggle.com/docs/efficient-gpu-usage
 
-Official GPU guide: https://www.kaggle.com/docs/efficient-gpu-usage  
-Notebook docs: https://www.kaggle.com/docs/notebooks
+The current Kaggle documentation describes:
+- P100 or T4 x2 GPU options.
+- 12-hour execution sessions for CPU/GPU notebooks.
+- Up to 20 GB of saved notebook output in /kaggle/working.
+- A weekly GPU quota around 30 hours, sometimes higher depending on demand.
+- Free GPU availability may be queued or limited.
 
-Kaggle's official GPU guide describes a weekly GPU quota around 30 hours, sometimes higher depending on demand. Notebook docs describe session limits and hardware/availability constraints.
+The studio uses one GPU. Animation rendering and TTS run on CPU to avoid competing with the resident LLM.
 
-Use Kaggle for batch jobs, not always-on hosting. Check the accelerator assigned to each session. Persist checkpoints and media outside ephemeral runtime storage.
+## 7. Persistent workspace
 
-### Google Colab
+The notebook keeps:
+- Model weights in /kaggle/working/studio_workspace/model-cache.
+- Idea batches and episode projects in /kaggle/working/studio_workspace/projects.
 
-Official FAQ: https://research.google.com/colaboratory/faq.html
+Kaggle notebook output can be attached to future notebooks as an input. After a production run, save a notebook version. In the next session, attach the latest saved notebook output through Input → Add Input → Notebooks. The first notebook cell restores the previous workspace into the writable /kaggle/working directory.
 
-Colab says free resources are not guaranteed; quotas, GPU types, runtime availability, and idle limits fluctuate. It remains useful for quick tests and Drive integration but is not a fixed-spec permanent host.
+Keep the total output below Kaggle's 20 GB output limit. Do not attach large unrelated datasets.
 
-### Platform comparison
+## 8. Research and current information
 
-Do not declare a permanent winner from advertised quotas. Benchmark:
-- GPU actually assigned.
-- Model load success.
-- Free VRAM after load.
-- Tokens per second.
-- Time to create a complete story package.
-- TTS speed if enabled.
-- Blender render performance if GPU rendering is attempted.
-- Session interruption behavior.
-- Checkpoint recovery.
-- Time to save outputs persistently.
+The local model does not browse by itself. The pipeline uses a lightweight DDGS search adapter to retrieve current search-result titles, URLs, and snippets, then asks the local research role to synthesize a compact source-backed brief.
 
-Measure complete production throughput, not only LLM tokens per second.
+DDGS project: https://github.com/deedy5/ddgs
 
-## 6. Live search adapter\n\nThe first research implementation uses the open-source `ddgs` Python package as a keyless metasearch adapter. It can aggregate text-search results from several search backends and returns titles, URLs, and snippets. Official project documentation: https://github.com/deedy5/ddgs and https://pypi.org/project/ddgs/.\n\nThis is a lightweight first pass, not a guarantee of uninterrupted access or complete source extraction. Search engines may rate-limit or block requests, result order varies, and snippets are not enough to substantiate every claim. The system saves raw search results, asks the local research role to extract only supported claims with exact URLs, and records uncertainties. Add direct page extraction for important facts when needed.\n\n## 7. Narration candidate: Kokoro-82M
+The current first pass does not fetch full source pages. Improve with direct source-page reading only where snippets do not substantiate an important factual detail.
 
-Model card: https://huggingface.co/hexgrad/Kokoro-82M
+## 9. Narration candidate
 
-The current card lists Apache-2.0 and English TTS. It is a lightweight first candidate. Test naturalness, pronunciation, prosody, expressive range, and reproducibility with the real scripts. If synthetic audio is not permitted, do not use it.
+Kokoro-82M model card: https://huggingface.co/hexgrad/Kokoro-82M
 
-## 8. Animation and assembly
+This is the initial local English TTS candidate. It runs on CPU to leave GPU memory available for the LLM. Check the model card's license/voice terms before use and let the operator listen to the first rendered voice.
 
-**Blender:** Current Python API documentation is at https://docs.blender.org/api/current/. Use it for scenes that benefit from 3D staging, rigs, lighting, cameras, or procedural environments. Confirm installed version and API compatibility before generating scripts.
+## 10. Animation and assembly
 
-**FFmpeg:** Official project at https://github.com/FFmpeg/FFmpeg. Use for probing, audio mixing, subtitles, compositing, encoding, and final assembly. Pin the installed version and review release/security updates.
+- SVG/Pillow/CairoSVG: original vector assets and deterministic layer animation.
+- Blender: optional for shots that genuinely benefit from 3D; not required for every episode.
+- FFmpeg: video assembly, audio muxing, subtitles, encoding, and file diagnostics.
 
-**Python:** Pin dependencies after an end-to-end test. Upgrade deliberately rather than during an active production run.
+References:
+- https://docs.blender.org/api/current/
+- https://github.com/FFmpeg/FFmpeg
+- https://cairosvg.org/documentation/
 
-## 9. Model selection rule
+## 11. Model selection rule
 
-No model is permanently selected by reputation. Choose after controlled tests on the actual runtime. Consider story output, structured-output reliability, code assistance, license, memory use, speed, and repeatability. Keep the model adapter replaceable.
+Qwen3.5-9B Q4_K_M is the chosen starting model, not a permanent winner. First run the production pipeline on the real Kaggle GPU. Optimize based on actual speed, memory, story output, structured output, and production throughput rather than testing every model release.

@@ -1,67 +1,52 @@
 # Roadmap
 
-Build the smallest complete studio first. Do not overbuild before the first pilot.
+This roadmap tracks implementation truth. A checked item means the code/document exists, not necessarily that it has been proven on a live GPU.
 
-## Phase 0 — Decisions
-- [x] Define absurd fictional animated explainer concept.
+## Phase 0 — Project decisions
+- [x] Define the absurd fictional animated explainer concept.
 - [x] Confirm faceless, global English-language audience and growth-first objective.
-- [x] Establish no AI-generated visual media.
+- [x] Establish no AI-generated images or video.
 - [x] Establish operator-only creative judgement.
-- [ ] Confirm whether synthetic narration audio is allowed.
-- [ ] Choose first visual style: 2D vector, 2.5D, or lightweight 3D.
-- [ ] Choose a temporary narrator configuration.
+- [x] Choose an initial Qwen3.5-9B 4-bit runtime configuration.
+- [x] Choose an initial Colab + persistent Drive workspace.
+- [ ] Confirm permanently whether synthetic narration is allowed under the media rule.
 
-## Phase 1 — Model/runtime benchmark
-- [ ] Create Kaggle notebook and Colab alternative.
-- [ ] Check actual GPU availability and memory.
-- [ ] Load at least two candidate open-weight models using practical quantization.
-- [ ] Run identical creative and structured-output prompts.
-- [ ] Save raw outputs, model revisions, and generation settings.
-- [ ] Choose a model based on actual studio tasks and hardware.
+## Phase 1 — Initial model and creative pipeline
+- [x] Add the model-facing AGENTS.md.
+- [x] Load repository documents locally and inject Constitution plus stage-relevant bibles.
+- [x] Add one Hugging Face model runtime with role-specific generation profiles.
+- [x] Add Python stage orchestration and JSON schemas.
+- [x] Add episode folders, manifests, and per-stage persistence.
+- [x] Add a persistent Colab notebook.
+- [ ] Run the model in the user's live Colab GPU session and resolve compatibility issues.
 
-Deliverable: repeatable benchmark and working inference notebook.
+## Phase 2 — First video path
+- [x] Implement written story revision (not rendered-video evaluation).
+- [x] Implement storyboard and asset planning.
+- [x] Implement original SVG asset generation.
+- [x] Implement deterministic vector animation rendering.
+- [x] Implement local Kokoro narration.
+- [x] Implement FFmpeg assembly and objective technical diagnostics.
+- [ ] Run the complete path once on Colab and resolve rendering/audio issues.
+- [ ] Operator watches the draft and decides what to change.
 
-## Phase 2 — Software foundation
-- [ ] Python package and configuration.
-- [ ] Model adapter.
-- [ ] Prompt loader and role orchestration.
-- [ ] JSON schema validation.
-- [ ] Project directory and checkpoint manager.
-- [ ] Resume after runtime reset.
-- [ ] Persist outputs after every stage.
+## Phase 3 — Improve production after the first draft
+- [ ] Improve reusable character rigs and character consistency.
+- [ ] Add better scene transitions, camera motion, timing, and motion variety.
+- [ ] Add reusable backgrounds, props, and effects.
+- [ ] Add optional Blender scenes only where they improve a particular story.
+- [ ] Add music and sound-effect asset management.
+- [ ] Improve resumability at individual render-frame/scene boundaries.
+- [ ] Reduce generation and rendering time without unnecessarily reducing creative range.
 
-Deliverable: idea-to-storyboard package.
+## Phase 4 — Research and story diversity
+- [ ] Add a current-source retrieval step for trends and factual inspiration.
+- [ ] Save source packets and distinguish real facts from fictional inventions.
+- [ ] Improve long-term episode memory and premise variation.
+- [ ] Keep model/runtime research on demand rather than scheduled.
 
-## Phase 3 — Visual system
-- [ ] Choose pilot visual style.
-- [ ] Create one reusable protagonist and expression/action states if needed.
-- [ ] Create a small prop/environment kit.
-- [ ] Implement storyboard-to-scene rendering.
-- [ ] Save editable source files.
-
-Deliverable: reusable, non-generative animation foundation.
-
-## Phase 4 — Narration and edit
-- [ ] Resolve synthetic-audio decision.
-- [ ] Benchmark local TTS if allowed.
-- [ ] Implement narration segmentation and timing.
-- [ ] Add sound-effect/music asset management.
-- [ ] Implement FFmpeg assembly/export.
-- [ ] Add objective technical diagnostics only.
-
-Deliverable: complete vertical video export.
-
-## Phase 5 — Pilot
-- [ ] Produce one absurd fictional episode.
-- [ ] Render all scenes.
-- [ ] Assemble narration, sound, captions, and animation.
-- [ ] Deliver editable project and draft to operator.
-- [ ] Operator decides what to change or whether to keep it.
-
-Deliverable: first complete pilot.
-
-## Phase 6 — Throughput
-After the pilot, expand asset library, render resumability, scene templates, camera utilities, automation, export presets, and episode index.
-
-## Phase 7 — Channel launch
-Choose the channel brand/handle, prepare channel profile, produce a small launch batch, publish/cross-post manually, and use platform analytics to inform business strategy. Analytics never approve or reject individual videos.
+## Phase 5 — Channel launch
+- [ ] Choose channel name, handle, and visual brand.
+- [ ] Produce an initial batch of original episodes.
+- [ ] Publish and cross-post manually.
+- [ ] Use audience analytics to inform future business strategy, while leaving every creative judgement to the operator.

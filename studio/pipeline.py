@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
+import shutil
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -433,14 +436,15 @@ Return every reusable asset listed in reusable_assets. Preserve each asset_id ex
         width: int = 1080,
         height: int = 1920,
         fps: int = 24,
+        force: bool = False,
     ) -> Path:
-        """Generate local narration, render vector animation, and assemble a draft MP4.
+        """Generate or reuse narration/render checkpoints, then assemble a draft MP4.
 
-        This method performs deterministic rendering and technical file checks only.
-        It does not grade or approve the finished video.
+        Only objective file-integrity checks are performed. This method never
+        grades or approves the finished video. Set force=True to rebuild media.
         """
         from .audio import KokoroNarrator
-        from .renderer import SVGAnimationRenderer
+        from .renderer import SVGAnimationRenderer, source_fingerprint
         from .assemble import assemble_video
 
         root = project.root if isinstance(project, EpisodeProject) else Path(project).expanduser().resolve()
@@ -448,9 +452,68 @@ Return every reusable asset listed in reusable_assets. Preserve each asset_id ex
         if not story_path.exists():
             raise FileNotFoundError("Final story package is missing.")
         story = json.loads(story_path.read_text(encoding="utf-8"))
-        narrator = KokoroNarrator(voice=voice, device="cpu").load()
-        narration_path = narrator.synthesize(story.get("script", []), root / "audio")
-        silent_path = SVGAnimationRenderer(width=width, height=height, fps=fps).render(root)
+
+        def has_stream(path: Path, selector: str, expected_type: str) -> bool:
+            ffprobe = shutil.which("ffprobe")
+            if not ffprobe or not path.is_file():
+                return False
+            try:
+                result = subprocess.run(
+                    [
+                        ffprobe, "-v", "error", "-select_streams", selector,
+                        "-show_entries", "stream=codec_type",
+                        "-of", "default=noprint_wrappers=1:nokey=1", str(path),
+                    ],
+                    capture_output=True, text=True, timeout=20,
+                )
+                return result.returncode == 0 and result.stdout.strip() == expected_type
+            except (OSError, subprocess.SubprocessError):
+                return False
+
+        script = story.get("script", [])
+        script_fingerprint = hashlib.sha256(
+            json.dumps(script, ensure_ascii=False, sort_keys=True).encode("utf-8")
+        ).hexdigest()
+        narration_path = root / "audio/narration.wav"
+        narration_manifest_path = root / "audio/narration_manifest.json"
+        narration_reusable = False
+        if not force and narration_manifest_path.is_file():
+            try:
+                narration_manifest = json.loads(narration_manifest_path.read_text(encoding="utf-8"))
+                narration_reusable = (
+                    narration_manifest.get("voice") == voice
+                    and narration_manifest.get("script_sha256") == script_fingerprint
+                    and has_stream(narration_path, "a:0", "audio")
+                )
+            except (OSError, json.JSONDecodeError):
+                narration_reusable = False
+        if narration_reusable:
+            print("Reusing saved narration audio.")
+        else:
+            narrator = KokoroNarrator(voice=voice, device="cpu").load()
+            narration_path = narrator.synthesize(script, root / "audio")
+
+        silent_path = root / "renders/silent_video.mp4"
+        render_summary_path = root / "logs/render_summary.json"
+        render_reusable = False
+        if not force and render_summary_path.is_file():
+            try:
+                render_summary = json.loads(render_summary_path.read_text(encoding="utf-8"))
+                render_reusable = (
+                    render_summary.get("technical_status") == "rendered"
+                    and render_summary.get("width") == width
+                    and render_summary.get("height") == height
+                    and render_summary.get("fps") == fps
+                    and render_summary.get("source_fingerprint") == source_fingerprint(root)
+                    and has_stream(silent_path, "v:0", "video")
+                )
+            except (OSError, json.JSONDecodeError, FileNotFoundError):
+                render_reusable = False
+        if render_reusable:
+            print("Reusing saved vector render.")
+        else:
+            silent_path = SVGAnimationRenderer(width=width, height=height, fps=fps).render(root)
+
         final_path = assemble_video(root, silent_path, narration_path)
 
         manifest_path = root / "manifest.json"

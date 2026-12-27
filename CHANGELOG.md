@@ -8,6 +8,7 @@
 - Add source-fingerprint regression tests for render-cache invalidation.
 - Add unit tests for model output handling and checkpoint recovery, plus GitHub Actions coverage on Python 3.10–3.12.
 - Make CUDA source compilation an explicit opt-in so a missing prebuilt wheel does not silently consume the Kaggle session. Add notebook syntax and preflight-guard tests.
+- Align storyboard instructions and the visual bible with the renderer's 24 fps first-pilot baseline to avoid a 30/24 fps specification mismatch.
 - Kaggle GPU execution and the first end-to-end draft remain unverified until the operator runs the notebook.
 
 ## 2026-12-27 — Project foundation

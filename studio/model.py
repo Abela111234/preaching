@@ -140,10 +140,18 @@ class QwenRuntime:
         elapsed = time.time() - started
 
         new_tokens = output_ids[0, input_length:]
+
+        # Qwen emits its reasoning in a dedicated think block. Find the actual
+        # special-token boundary before decoding with skip_special_tokens=True;
+        # otherwise the delimiter itself disappears and internal reasoning may
+        # be accidentally mixed into the structured stage output.
+        tokenizer = self.processor.tokenizer
+        think_end_id = tokenizer.convert_tokens_to_ids("</think>")
+        if think_end_id is not None:
+            positions = (new_tokens == think_end_id).nonzero(as_tuple=False)
+            if positions.numel():
+                new_tokens = new_tokens[int(positions[-1].item()) + 1:]
+
         text = self.processor.decode(new_tokens, skip_special_tokens=True).strip()
-        # Thinking is used internally for planning, but only the final answer is
-        # passed to the next production stage.
-        if "</think>" in text:
-            text = text.rsplit("</think>", 1)[-1].strip()
-        print(f"Generated {len(new_tokens)} tokens in {elapsed:.1f}s.")
+        print(f"Generated {len(new_tokens)} final-answer tokens in {elapsed:.1f}s.")
         return text

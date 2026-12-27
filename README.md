@@ -53,9 +53,9 @@ Read [The Studio Constitution](docs/01-studio-constitution.md).
 
 ## Run the first local model pipeline
 
-Open the [Google Colab notebook](https://colab.research.google.com/github/Abela111234/preaching/blob/main/notebooks/Studio_Colab.ipynb). It clones this repository into persistent Google Drive storage. The model reads the local copies of AGENTS.md, the Constitution, and the stage-relevant bibles; the full document library remains available to the runtime.
+Open the [Google Colab notebook](https://colab.research.google.com/github/Abela111234/preaching/blob/main/notebooks/Studio_Colab.ipynb). It clones this repository into persistent Google Drive storage. The model reads the local copies of AGENTS.md, the Constitution, and the stage-relevant bibles; the full document library remains available to the runtime. Research retrieval from live sources is the next planned extension.
 
-The first implementation runs Qwen3.5-9B in 4-bit mode and produces ideas, a developed story/script, a revision pass on the written story, a storyboard, and a production-direction package. It also generates SVG vector source, renders 2D motion graphics, creates local Kokoro narration, and assembles a draft MP4 through FFmpeg.
+The first implementation runs Qwen3.5-9B in 4-bit mode and produces ideas, a developed story/script, a revision pass on the written story, a storyboard, production directions, original SVG source, vector animation, Kokoro narration, and an MP4 draft through FFmpeg. The code is committed but still needs its first live GPU run.
 
 ## Read in this order
 

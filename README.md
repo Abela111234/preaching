@@ -2,7 +2,7 @@
 
 > A one-person, AI-operated production studio for original, absurd, animated short-form stories.
 
-**Status:** Initial production pipeline committed; first Kaggle GPU run pending  
+**Status:** First Kaggle GPU run underway; accelerator enabled, runtime checks pending  
 **Last updated:** 2026-12-27  
 **Channel name:** Not chosen  
 **Audience:** Global, primarily English-speaking  
@@ -40,7 +40,7 @@ The setup checks Python/GPU compatibility and attempts a prebuilt CUDA wheel fir
 
 The Q4_K_M model file is approximately 5.8 GB. It is downloaded once into the studio workspace. To reuse it across Kaggle sessions, use **Save Version → Quick Save** after a run, confirm the saved version includes studio_workspace under Output, and attach that output through **Input → Add Input → Notebooks** in the next session. The first setup cell restores the model cache and episode projects from the attached workspace.
 
-Run the notebook through the idea-generation cell first. Read the premises and change `selected_index` in the production cell to the idea you actually want before rendering; the system must not make that creative choice for you.
+For the first run, execute **code cells 2 → 4 → 6 → 8**, individually and in order. Stop after cell 8; do not run cell 10 until you have read the six generated ideas and chosen the premise yourself. Cell 12 is the workspace/disk audit to run after production. The exact procedure, expected outputs, failure safeguards, and evolving live checklist are recorded in [docs/11-kaggle-first-run-log.md](docs/11-kaggle-first-run-log.md).
 
 Kaggle notebook outputs support up to 20 GB of saved files. Keep the workspace under that limit. GPU access and weekly usage quota are controlled by Kaggle and can vary.
 
@@ -69,6 +69,7 @@ Read [The Studio Constitution](docs/01-studio-constitution.md).
 11. [Research and Maintenance](docs/09-research-and-maintenance.md)
 12. [Human Control](docs/10-human-control.md)
 13. [Roadmap](ROADMAP.md)
+14. [Kaggle first live-run log](docs/11-kaggle-first-run-log.md)
 
 The [agent role prompts](prompts/agent-roles.md) and [schemas](schemas/) define the interfaces between production stages.
 
@@ -93,6 +94,7 @@ The system is built once. Each new video is a new project run, not a rebuild. If
 - studio/ — model runtime, knowledge loader, project storage, research, rendering, audio, and assembly.
 - notebooks/ — primary Kaggle notebook.
 - CURRENT_STATE.md — session handoff and current truth.
+- docs/11-kaggle-first-run-log.md — exact Kaggle first-run cell sequence, results checklist, and context-window handoff.
 - ROADMAP.md — implementation order.
 - CHANGELOG.md — durable project history.
 
@@ -100,7 +102,7 @@ Large model weights and rendered media do not belong in Git history. The Kaggle 
 
 ## Continuing in a new ChatGPT session
 
-Provide this repository URL and ask the new session to read README.md, CURRENT_STATE.md, AGENTS.md, the Constitution, relevant bibles, architecture, prompts, schemas, and ROADMAP.md. It must verify the live code before claiming it works, preserve the rule that the operator alone judges finished videos, and update the project docs and changelog after meaningful changes.
+Provide this repository URL and ask the new session to read README.md, CURRENT_STATE.md, docs/11-kaggle-first-run-log.md, AGENTS.md, the Constitution, relevant bibles, architecture, prompts, schemas, and ROADMAP.md. It must verify the live code before claiming it works, preserve the rule that the operator alone judges finished videos, and update the project docs and changelog after meaningful changes.
 
 ## Project discipline
 

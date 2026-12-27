@@ -30,3 +30,10 @@
 
 - Improved FFmpeg assembly to preserve both full narration and full storyboard duration by padding the shorter stream rather than truncating content.
 - Clarified the future-session instructions: prohibit image/video generation models, not the conventional rendering of animation.
+
+## 2026-12-27 — Move primary runtime to Kaggle
+- Switched from the Colab Transformers/bitsandbytes plan to a Qwen3.5-9B Q4_K_M GGUF model loaded through llama.cpp CUDA.
+- Added the Kaggle notebook with GPU setup, live research, production pipeline, and restoration of prior notebook-output workspace.
+- Moved model cache and episode artifacts into a persistent Kaggle workspace.
+- Removed the old Colab notebook and its Transformers/bitsandbytes requirements.
+- Live GPU/model/render execution remains unverified.

@@ -62,4 +62,6 @@ Change the stack only when a relevant benefit can be tested. Keep a working base
 
 ## 8. Scheduled workflow caveat
 
-GitHub scheduled workflows are best-effort and may be delayed. The weekly issue is not the only maintenance mechanism. Check this document whenever a long-paused project is resumed.
+GitHub scheduled workflows are best-effort and may be delayed. In public repositories, GitHub automatically disables scheduled workflows after 60 days without repository activity. The workflow can also be run manually through workflow_dispatch. If the Actions workflow is disabled, re-enable it in the repository's Actions tab. See the official documentation: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows
+
+The weekly issue is not the only maintenance mechanism. Check this document whenever a long-paused project is resumed.

@@ -27,6 +27,10 @@ class StudioConfig:
     # for general thinking-mode tasks. Structured production stages use a
     # slightly narrower temperature to improve format adherence.
     generation_profiles: dict = field(default_factory=lambda: {
+        "research": {
+            "temperature": 0.45, "top_p": 0.9, "top_k": 20,
+            "repetition_penalty": 1.0, "max_new_tokens": 5000
+        },
         "ideas": {
             "temperature": 1.05, "top_p": 0.95, "top_k": 20,
             "repetition_penalty": 1.0, "max_new_tokens": 3500

@@ -13,3 +13,4 @@ hf_cache/
 *.wav
 *.mp3
 *.flac
+model-cache/

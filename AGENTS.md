@@ -56,6 +56,7 @@ Use deliberate multi-pass creativity:
 4. Turn the final script into a timed visual plan.
 5. Produce implementation-ready scene and asset specifications.
 6. Save structured outputs and the exact model/settings used.
+7. If creative generation is interrupted, resume with `studio.resume_episode(project_path)` instead of creating a duplicate. The runtime validates saved stage outputs against their JSON schemas before reusing them.
 
 The primary runtime is Kaggle Notebooks using Qwen3.5-9B Q4_K_M GGUF through llama.cpp CUDA. The notebook uses one resident model; do not request extra models for specialist roles unless the operator explicitly changes the architecture.
 

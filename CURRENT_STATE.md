@@ -70,6 +70,12 @@ Do not claim that any of these are complete:
 - No pilot video exists.
 - No brand name, logo, or channel identity has been finalized.
 
+## Repository/runtime knowledge handling
+
+The GitHub repository is the canonical source for the Constitution, bibles, prompts, schemas, and code. The notebook clones/syncs the repository into the persistent studio workspace so the model can read the documents locally during inference. At each stage, the model receives the Constitution plus the relevant bibles and role instructions; all other documents remain available to the runtime. This avoids repeatedly fetching documents from GitHub while keeping one authoritative copy.
+
+There is no scheduled research workflow or automatic recurring issue creation. Updates are on demand or when an implementation decision requires current information.
+
 ## Next actions
 
 1. Confirm whether synthetic TTS audio is acceptable under the no-AI-generated-media rule.

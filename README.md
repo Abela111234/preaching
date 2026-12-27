@@ -27,7 +27,7 @@ The appeal is the strange premise, the escalating chain of events, straight-face
 
 **Primary notebook:** [Studio_Kaggle.ipynb](notebooks/Studio_Kaggle.ipynb)
 
-[Download the Kaggle notebook](https://raw.githubusercontent.com/Abela111234/preaching/main/notebooks/Studio_Kaggle.ipynb) and import it into Kaggle Notebooks. In Notebook Settings, enable **Internet** and choose **Accelerator → GPU**.
+[Download the Kaggle notebook](https://raw.githubusercontent.com/Abela111234/preaching/main/notebooks/Studio_Kaggle.ipynb) and import it into Kaggle Notebooks (Code → New Notebook → Import Notebook). In Notebook Settings, enable **Internet** and choose **Accelerator → GPU**.
 
 The notebook uses:
 - **Qwen3.5-9B Q4_K_M GGUF**, loaded through CUDA-enabled llama.cpp.
@@ -36,7 +36,7 @@ The notebook uses:
 - Live search and local research synthesis.
 - Original SVG asset source, deterministic vector animation, Kokoro narration, and FFmpeg assembly.
 
-The Q4_K_M model file is approximately 5.8 GB. It is downloaded once into the studio workspace. To reuse it across Kaggle sessions, save a notebook version after a run and attach that saved notebook output through **Input → Add Input → Notebooks** in the next session. The first setup cell restores the model cache and episode projects from the attached workspace.
+The Q4_K_M model file is approximately 5.8 GB. It is downloaded once into the studio workspace. To reuse it across Kaggle sessions, use **Save Version → Quick Save** after a run, confirm the saved version includes studio_workspace under Output, and attach that output through **Input → Add Input → Notebooks** in the next session. The first setup cell restores the model cache and episode projects from the attached workspace.
 
 Kaggle notebook outputs support up to 20 GB of saved files. Keep the workspace under that limit. GPU access and weekly usage quota are controlled by Kaggle and can vary.
 

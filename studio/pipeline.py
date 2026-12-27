@@ -1,0 +1,263 @@
+from __future__ import annotations
+
+import json
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from jsonschema import validate as validate_json
+
+from .config import StudioConfig
+from .knowledge import StudioKnowledge
+from .storage import EpisodeProject
+
+
+def _extract_json(text: str) -> Any:
+    cleaned = text.strip()
+    cleaned = re.sub(r"^\s*```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s*```\s*$", "", cleaned)
+    first = cleaned.find("{")
+    last = cleaned.rfind("}")
+    if first < 0 or last <= first:
+        raise ValueError("The model did not return a JSON object.")
+    return json.loads(cleaned[first:last + 1])
+
+
+class StudioPipeline:
+    def __init__(
+        self,
+        runtime,
+        repo_root: str | Path,
+        output_root: str | Path | None = None,
+        config: StudioConfig | None = None,
+    ):
+        self.runtime = runtime
+        self.repo_root = Path(repo_root).expanduser().resolve()
+        self.config = config or StudioConfig()
+        self.output_root = Path(output_root or self.config.output_root).expanduser().resolve()
+        self.output_root.mkdir(parents=True, exist_ok=True)
+        self.knowledge = StudioKnowledge(self.repo_root)
+
+    def _profile(self, stage: str) -> dict:
+        return self.config.generation_profiles[stage]
+
+    def _schema(self, name: str) -> dict:
+        path = self.repo_root / "schemas" / name
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def _call_json(
+        self,
+        stage: str,
+        role_key: str,
+        user_prompt: str,
+        schema_name: str | None = None,
+        extra_instructions: str = "",
+        project: EpisodeProject | None = None,
+        output_name: str | None = None,
+    ) -> Any:
+        system = self.knowledge.system_prompt(stage, role_key, extra_instructions)
+        if schema_name:
+            schema = self._schema(schema_name)
+            format_rules = (
+                "\n\nOUTPUT CONTRACT\nReturn exactly one valid JSON object. "
+                "No Markdown fences, no commentary outside JSON, no trailing commas. "
+                "The object must conform to this JSON Schema:\n"
+                + json.dumps(schema, ensure_ascii=False)
+            )
+            system += format_rules
+
+        raw = self.runtime.generate(system, user_prompt, self._profile(stage))
+        try:
+            data = _extract_json(raw)
+            if schema_name:
+                validate_json(instance=data, schema=self._schema(schema_name))
+        except Exception as first_error:
+            if project and output_name:
+                project.write_text(f"logs/{output_name}.first_attempt.txt", raw)
+            repair_prompt = (
+                "Your previous output did not satisfy the required JSON structure. "
+                "Repair the structure while preserving the full creative content. "
+                "Return one valid JSON object only. Do not add commentary.\n\n"
+                f"Validation problem: {first_error}\n\nPrevious output:\n{raw}"
+            )
+            repaired = self.runtime.generate(
+                system + "\n\nReturn strict JSON. Preserve meaning and fill only structurally required missing fields.",
+                repair_prompt,
+                self._profile("repair"),
+            )
+            data = _extract_json(repaired)
+            if schema_name:
+                validate_json(instance=data, schema=self._schema(schema_name))
+            raw = repaired
+
+        if project and output_name:
+            project.write_text(f"logs/{output_name}.raw.txt", raw)
+            project.write_json(output_name, data)
+        return data
+
+    def _recent_episode_context(self, limit: int = 12) -> str:
+        summaries = []
+        if not self.output_root.exists():
+            return "No previous episodes are recorded."
+        projects = sorted(
+            self.output_root.glob("*/manifest.json"),
+            key=lambda path: path.stat().st_mtime,
+            reverse=True,
+        )
+        for path in projects[:limit]:
+            try:
+                story_path = path.parent / "story" / "final_story.json"
+                if not story_path.exists():
+                    continue
+                story = json.loads(story_path.read_text(encoding="utf-8"))
+                summaries.append({
+                    "title": story.get("working_title", path.parent.name),
+                    "premise": story.get("fictional_premise", ""),
+                    "ending": story.get("ending", {}).get("payoff", ""),
+                })
+            except Exception:
+                continue
+        return json.dumps(summaries, ensure_ascii=False, indent=2) if summaries else "No previous episodes are recorded."
+
+    def generate_ideas(self, seed: str = "", count: int = 6) -> dict:
+        count = max(3, min(int(count), 10))
+        system = self.knowledge.system_prompt("ideas", "ideas")
+        system += (
+            "\n\nOUTPUT CONTRACT: Return one valid JSON object with top-level key "
+            "\"ideas\" containing the requested number of ideas. Each idea must have "
+            "id, working_title, hook, premise, protagonist, absurd_mechanism, "
+            "escalation_engine, possible_ending, and distinction_from_recent_episodes."
+        )
+        prompt = f"""Create {count} genuinely different original episode premises.
+
+SEED / DIRECTION:
+{seed or "Invent a varied set of absurd fictional situations. Surprise me."}
+
+RECENT EPISODE MEMORY:
+{self._recent_episode_context()}
+
+Creative requirements:
+- Make each premise concrete enough to visualize immediately.
+- Explore different settings, protagonists, industries, social systems, objects, and escalation mechanisms.
+- Do not repeat the same secret-agency, luxury-product, or conspiracy pattern.
+- Prefer ideas with a surprising causal chain and an ending that can be planted early.
+- Avoid generic educational 'what if' facts. These are fictional entertainment plots.
+- The ideas should be meaningfully different, not surface-level substitutions.
+"""
+        raw = self.runtime.generate(system, prompt, self._profile("ideas"))
+        data = _extract_json(raw)
+        if not isinstance(data.get("ideas"), list) or len(data["ideas"]) < 1:
+            raise ValueError("The ideas response did not contain an 'ideas' array.")
+        batch_id = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+        batch_dir = self.output_root / "idea_batches" / batch_id
+        batch_dir.mkdir(parents=True, exist_ok=True)
+        (batch_dir / "ideas.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        (batch_dir / "ideas.raw.txt").write_text(raw, encoding="utf-8")
+        data["_saved_to"] = str(batch_dir)
+        return data
+
+    def create_episode(self, idea: str | dict) -> EpisodeProject:
+        if isinstance(idea, dict):
+            idea_text = json.dumps(idea, ensure_ascii=False, indent=2)
+            title = idea.get("working_title") or idea.get("title") or "Untitled episode"
+        else:
+            idea_text = str(idea).strip()
+            title = idea_text[:80] or "Untitled episode"
+
+        project = EpisodeProject(self.output_root / "episodes", title)
+        project.write_text("concept/selected_idea.txt", idea_text)
+        project.manifest["model_id"] = self.config.model_id
+        project.manifest["knowledge_source"] = str(self.repo_root)
+        project.manifest["status"] = "story_development"
+        project.save_manifest()
+
+        story_prompt = f"""Develop this selected idea into a complete short-form fictional story package.
+
+SELECTED IDEA:
+{idea_text}
+
+Create a distinctive causal chain, not a list of unrelated events. Build the ending first internally, then plant the details needed to earn it. Keep the narration conversational, concise, and easy to speak. Target about 35-60 seconds initially, but let the story dictate the final word count.
+
+Return the full structure required by the schema. Include:
+- A concise working title and fictional premise.
+- The protagonist's goal and the rules of the absurd situation.
+- At least 5 meaningful story beats with explicit cause and consequence.
+- A surprising ending that connects to earlier setup.
+- Narration in ordered segments with clear spoken wording.
+- Research notes that separate source-backed facts from fictional invention. If no external research was performed, do not fabricate citations.
+"""
+        story = self._call_json(
+            "story", "story", story_prompt, "story.schema.json",
+            project=project, output_name="story/draft_story.json"
+        )
+        project.complete_stage("story_draft")
+
+        revision_prompt = f"""Act as the studio's story editor. Revise the written story package below before it reaches storyboarding.
+
+Look specifically for:
+- A premise that has already become predictable.
+- A causal jump where one event does not convincingly lead to the next.
+- A protagonist who has no clear reason to act.
+- Escalation that merely increases numbers without changing the situation.
+- An ending that is random, obvious, or disconnected from the setup.
+- Narration that is repetitive, difficult to say aloud, or explains what the visuals already show.
+
+Make substantive improvements where useful. Preserve the core premise unless it prevents the story from working. Do not provide numerical scores. Return the COMPLETE revised package in the required schema, not just feedback.
+
+DRAFT STORY PACKAGE:
+{json.dumps(story, ensure_ascii=False, indent=2)}
+"""
+        final_story = self._call_json(
+            "revision", "revision", revision_prompt, "story.schema.json",
+            extra_instructions="This is editorial work on a written script only. It is not an evaluation of a rendered video.",
+            project=project, output_name="story/final_story.json"
+        )
+        project.complete_stage("story_revision")
+
+        storyboard_prompt = f"""Turn the final story into a practical vertical-animation storyboard.
+
+FINAL STORY:
+{json.dumps(final_story, ensure_ascii=False, indent=2)}
+
+Create a shot-by-shot plan. The first shot must communicate the premise immediately. Vary framing and movement. Every shot needs one dominant readable action. Use visual metaphors and reveal information visually instead of placing every explanation in narration.
+
+Return the complete storyboard schema. Use a 9:16 canvas, 1080x1920, 30 fps as the starting target. Timing must be continuous, with shots in narrative order. Narration segment IDs must match the final story package. Asset IDs must be stable and reusable within the episode.
+"""
+        storyboard = self._call_json(
+            "storyboard", "storyboard", storyboard_prompt, "storyboard.schema.json",
+            project=project, output_name="storyboard/storyboard.json"
+        )
+        project.complete_stage("storyboard")
+
+        production_prompt = f"""Create an implementation-ready production direction package from the final story and storyboard.
+
+FINAL STORY:
+{json.dumps(final_story, ensure_ascii=False, indent=2)}
+
+STORYBOARD:
+{json.dumps(storyboard, ensure_ascii=False, indent=2)}
+
+Return one JSON object with:
+- visual_direction: the episode's visual style, palette, atmosphere, and recurring visual motifs.
+- reusable_assets: array of {asset_id, description, construction_method, visual_details, views_or_states, reuse_notes}.
+- shot_implementation: array matching every storyboard shot_id, with layers (asset_id, normalized x/y, normalized width/height, entry_animation, ongoing_motion), camera_motion, transition, and any custom vector drawing needed.
+- audio_direction: narration delivery, pauses, music character, and sound effects by shot.
+- render_notes: practical notes for implementing this episode with original vector/code assets and conventional animation.
+
+Do not request image or video generation. Use only vector/SVG, procedural graphics, code, original reusable assets, and conventional animation.
+"""
+        production = self._call_json(
+            "production", "production", production_prompt,
+            project=project, output_name="production/production_plan.json"
+        )
+        project.complete_stage("production_plan")
+
+        project.write_json("story/final_story.json", final_story)
+        project.write_json("storyboard/storyboard.json", storyboard)
+        project.write_json("production/production_plan.json", production)
+        project.manifest["title"] = final_story.get("working_title", title)
+        project.manifest["status"] = "creative_package_ready"
+        project.manifest["completed_at"] = datetime.now(timezone.utc).isoformat()
+        project.save_manifest()
+        return project

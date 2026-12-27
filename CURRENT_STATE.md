@@ -39,7 +39,7 @@ Local synthetic narration is implemented with Kokoro-82M because the operator re
 - `AGENTS.md`: model-facing entry point and precedence rules.
 - `studio/knowledge.py`: loads the complete Markdown knowledge library locally and injects the Constitution plus stage-relevant bibles and role prompts into each model call.
 - `studio/model.py`: loads Qwen3.5-9B using the current Hugging Face Transformers main branch, 4-bit NF4 quantization, and thinking-mode generation.
-- `studio/pipeline.py`: generates ideas → story package → written-story revision → storyboard → production direction → SVG assets.
+- `studio/pipeline.py`: live research brief → ideas → story architecture → separate scriptwriting → written-story revision → storyboard → production direction → SVG assets.
 - `studio/storage.py`: creates episode folders, stores stage artifacts, and maintains a manifest.
 - `studio/audio.py`: local Kokoro narration, generated on CPU to avoid competing with the resident LLM for GPU memory.
 - `studio/renderer.py`: deterministic Python/Pillow/CairoSVG layer animation from model-authored SVG assets and shot timing.

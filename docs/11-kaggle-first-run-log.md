@@ -5,6 +5,8 @@
 
 ## Current session status
 
+The operator has completed code cell 2 successfully. It created a fresh workspace at `/kaggle/working/studio_workspace`, cloned this repository into `/kaggle/working/studio-source`, and reported zero existing episode folders. No prior workspace was attached; that is expected for this first run.
+
 The operator reports that the Kaggle notebook now has the **GPU accelerator enabled**. This resolves the earlier inability to select an accelerator in the Kaggle interface.
 
 This is a user-reported interface state, not yet proof that PyTorch can see the GPU. The notebook's runtime check in code cell 4 must confirm the actual device. The exact GPU model, Python version, CUDA version, installed packages, and model-load result are not yet known.
@@ -49,7 +51,7 @@ After successful production, run cell 12 to inspect workspace size, remaining di
 Only mark an item complete after the operator reports the corresponding output or a verifiable run result.
 
 - [x] Operator reports Kaggle GPU accelerator is enabled in the notebook UI.
-- [ ] Cell 2: workspace restored/prepared and repository clone completed.
+- [x] Cell 2: fresh workspace prepared and repository clone completed. Operator output confirmed: `No previous workspace attached; starting a new one.`, clone into `/kaggle/working/studio-source` succeeded, workspace at `/kaggle/working/studio_workspace`, and zero existing episode folders. This is expected for a first run; model download/cache is not present from an earlier session.
 - [ ] Cell 4: PyTorch sees the GPU; exact device, VRAM, CUDA, and Python version recorded; dependencies installed.
 - [ ] Cell 6: GGUF downloaded or found in cache; model loaded with GPU offload; smoke test returned visible text; knowledge documents loaded.
 - [ ] Cell 8: live research completed and six ideas generated; idea-batch and research-brief paths recorded.
@@ -81,6 +83,7 @@ The assistant must first inspect this log and the latest repository state. It mu
 
 ## Current unresolved items
 
+- Cell 2 is confirmed successful. No prior Kaggle workspace was attached; this is a clean first-run workspace.
 - Actual GPU device and CUDA/Python versions have not yet been recorded from cell 4.
 - Live CUDA wheel installation has not yet been confirmed.
 - Qwen3.5-9B inference and the embedded GGUF chat template have not yet passed the cell 6 smoke test.

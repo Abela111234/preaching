@@ -12,3 +12,6 @@
 - No production code or pilot video has been implemented.
 
 - Hardened weekly research workflow to avoid duplicate open review issues and added GitHub's schedule inactivity caveat.
+
+- Removed the unrequested weekly scheduled research-review workflow; research maintenance is now on demand.
+- Repository documentation is intended as the local model's operating knowledge, not a substitute for runtime context loading.

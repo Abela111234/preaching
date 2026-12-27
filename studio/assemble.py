@@ -20,11 +20,35 @@ def assemble_video(project_root: str | Path, silent_video: str | Path, narration
     output_dir = root / "export"
     output_dir.mkdir(parents=True, exist_ok=True)
     output = output_dir / "final_draft.mp4"
+    def duration_seconds(path: Path) -> float:
+        probe = subprocess.run(
+            [ffprobe, "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
+            capture_output=True, text=True, check=True,
+        )
+        return float(probe.stdout.strip())
+
+    video_duration = duration_seconds(silent_video)
+    audio_duration = duration_seconds(narration_audio)
+    # Preserve the entire narration and the entire storyboard. If the audio is
+    # longer, hold the final frame; if the video is longer, pad the audio with
+    # silence. -shortest then ends only after both streams are complete.
+    video_pad = max(0.0, audio_duration - video_duration) + 0.15
+    filter_parts = []
+    if video_pad > 0.15:
+        filter_parts.append(
+            f"[0:v]tpad=stop_mode=clone:stop_duration={video_pad:.3f}[v]"
+        )
+    else:
+        filter_parts.append("[0:v]null[v]")
+    filter_parts.append("[1:a]apad[a]")
     command = [
         ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
         "-i", str(silent_video), "-i", str(narration_audio),
-        "-map", "0:v:0", "-map", "1:a:0",
-        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+        "-filter_complex", ";".join(filter_parts),
+        "-map", "[v]", "-map", "[a]",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
         "-shortest", "-movflags", "+faststart", str(output),
     ]
     completed = subprocess.run(command, capture_output=True, text=True)

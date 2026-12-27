@@ -1,10 +1,14 @@
 # Current State and Session Handoff
 
 **Last updated:** 2026-12-27  
-**Phase:** Kaggle runtime migration — ready for first live run  
-**Implementation:** End-to-end creative-to-draft pipeline committed; live Kaggle execution unverified  
+**Phase:** First live Kaggle GPU run — accelerator enabled; runtime checks pending  
+**Implementation:** End-to-end creative-to-draft pipeline committed; operator has enabled Kaggle GPU, but live runtime execution is still unverified  
 **Channel brand:** Undecided  
 **Creative authority:** Human operator only
+
+## Live session log
+
+The operator reports that the Kaggle notebook now has its GPU accelerator enabled. This is a confirmed user report about the notebook UI, not yet a runtime-level GPU check. Continue from the exact cell sequence, expected outputs, failure safeguards, and live checklist in [docs/11-kaggle-first-run-log.md](docs/11-kaggle-first-run-log.md). Do not restart the setup or claim GPU inference until the corresponding notebook cells actually succeed.
 
 ## Project summary
 
@@ -85,6 +89,7 @@ Free GPU access and weekly quotas remain subject to Kaggle availability. These a
 
 **Automated source checks:** Python compilation and unit tests passed on Python 3.10, 3.11, and 3.12 in [GitHub Actions run 28](https://github.com/Abela111234/preaching/actions/runs/52109203319). This covers the runtime helpers, saved-stage recovery, render fingerprinting, and Kaggle notebook syntax/preflight assertions. It does not test CUDA inference, TTS, or video rendering on Kaggle hardware.
 
+- The operator reports that the Kaggle GPU accelerator is enabled. Actual GPU visibility still needs confirmation from notebook code cell 4 (`torch.cuda.is_available()` and device name).
 - No successful model load has been confirmed on the operator's Kaggle account; the new llama.cpp GPU-offload check and post-load chat smoke test still need a live Kaggle run.
 - The llama-cpp-python CUDA wheel has not been installed in the live Kaggle environment. The notebook now stops on a failed prebuilt wheel by default; compiling llama.cpp from source requires an explicit `ALLOW_SOURCE_BUILD = True` change.
 - The current GGUF's embedded chat template has not yet been exercised in the notebook.
@@ -96,14 +101,8 @@ Free GPU access and weekly quotas remain subject to Kaggle availability. These a
 
 ## Next actions
 
-1. Download notebooks/Studio_Kaggle.ipynb and import it into Kaggle Notebooks.
-2. In Kaggle Notebook Settings, enable Internet and select a GPU accelerator.
-3. Run the cells through model loading; the notebook now verifies CUDA offload before downloading the model and runs one tiny chat smoke test immediately after loading. Resolve any wheel or model-load problem shown by the actual Kaggle environment.
-4. Run idea generation and select an idea, then run one complete episode.
-5. Watch the resulting MP4 and decide what should change; the system must not grade or approve it.
-6. Save the notebook output and attach that output as input in future sessions so the model cache and episode projects persist.
-7. Improve quality/throughput after the first real draft, guided by the operator's decisions.
+Follow [docs/11-kaggle-first-run-log.md](docs/11-kaggle-first-run-log.md). The operator should run notebook code cells **2 → 4 → 6 → 8**, individually and in order, then stop before cell 10. Cell 4 confirms the live GPU and installs dependencies; cell 6 loads Qwen3.5-9B and runs the inference smoke test; cell 8 generates six ideas. The operator chooses the premise before cell 10 is run. After production, run cell 12 and save the Kaggle workspace output. Update the live-run checklist only after real output is reported.
 
 ## New-session handoff
 
-Start at README.md, then read this file, AGENTS.md, the Studio Constitution, relevant bibles, architecture, prompts, schemas, and ROADMAP.md. Open the Kaggle notebook and continue with the Next actions above. Verify actual code and GPU behavior before claiming successful inference or rendering. The operator alone decides the quality and publication status of a completed video.
+Start at README.md, then read this file and [docs/11-kaggle-first-run-log.md](docs/11-kaggle-first-run-log.md), followed by AGENTS.md, the Studio Constitution, relevant bibles, architecture, prompts, schemas, and ROADMAP.md. Inspect the live-run checklist and resume from its first unchecked item; do not repeat completed setup or assume unreported cells succeeded. Verify actual code and GPU behavior before claiming successful inference or rendering. The operator alone decides the quality and publication status of a completed video.

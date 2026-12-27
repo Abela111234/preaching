@@ -84,7 +84,7 @@ Free GPU access and weekly quotas remain subject to Kaggle availability. These a
 ## What is not yet verified
 
 - No successful model load has been confirmed on the operator's Kaggle account; the new llama.cpp GPU-offload check and post-load chat smoke test still need a live Kaggle run.
-- The llama-cpp-python CUDA wheel has not been installed in the live Kaggle environment.
+- The llama-cpp-python CUDA wheel has not been installed in the live Kaggle environment. The notebook now stops on a failed prebuilt wheel by default; compiling llama.cpp from source requires an explicit `ALLOW_SOURCE_BUILD = True` change.
 - The current GGUF's embedded chat template has not yet been exercised in the notebook.
 - DDGS live search has not yet been exercised inside Kaggle.
 - Kokoro pronunciation/voice has not yet been listened to by the operator.

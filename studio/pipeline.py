@@ -238,17 +238,19 @@ FINAL STORY:
 STORYBOARD:
 {json.dumps(storyboard, ensure_ascii=False, indent=2)}
 
-Return one JSON object with:
-- visual_direction: the episode's visual style, palette, atmosphere, and recurring visual motifs.
-- reusable_assets: array of {asset_id, description, construction_method, visual_details, views_or_states, reuse_notes}.
-- shot_implementation: array matching every storyboard shot_id, with layers (asset_id, normalized x/y, normalized width/height, entry_animation, ongoing_motion), camera_motion, transition, and any custom vector drawing needed.
-- audio_direction: narration delivery, pauses, music character, and sound effects by shot.
-- render_notes: practical notes for implementing this episode with original vector/code assets and conventional animation.
+Return one JSON object conforming exactly to schemas/production_plan.schema.json:
+- visual_direction: overall episode art direction, palette, and atmosphere.
+- reusable_assets: provide each asset with asset_id, description, construction_method, visual_details, views_or_states, and reuse_notes. IDs must be simple and match the asset designer stage.
+- shot_implementation: provide one item for every storyboard shot, with shot_id, background, camera_motion, transition, and at least one layer.
+- Each layer must include asset_id, x, y, width, height, entry_animation, and ongoing_motion. x/y are normalized 0-1 positions; width/height are normalized 0-1 sizes. Allowed entry animations: none, fade, pop, slide_up, slide_left, drop. Allowed ongoing motions: none, float, pulse, shake. Use only asset IDs declared in reusable_assets.
+- audio_direction: narration_delivery, music_character, and sound_effects.
+- render_notes: practical implementation notes.
 
-Do not request image or video generation. Use only vector/SVG, procedural graphics, code, original reusable assets, and conventional animation.
+Use a 9:16 composition. Do not request image or video generation. Use only vector/SVG, procedural graphics, code, original reusable assets, and conventional animation.
 """
         production = self._call_json(
             "production", "animation", production_prompt,
+            "production_plan.schema.json",
             project=project, output_name="production/production_plan.json"
         )
         project.complete_stage("production_plan")

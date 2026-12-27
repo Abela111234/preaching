@@ -11,3 +11,4 @@ CairoSVG
 kokoro>=0.9.4
 soundfile
 numpy
+ddgs>=9.16.1

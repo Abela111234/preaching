@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-27 — Runtime safeguards and resumable generation
+- Check llama.cpp GPU-offload support before downloading the 5.78 GB GGUF, avoiding a large download when the Python binding is CPU-only or cannot access CUDA.
+- Add a minimal chat-inference smoke test immediately after model loading to validate the GGUF chat template before production calls.
+- Add validated per-stage checkpoint reuse and `studio.resume_episode(path)` for interrupted creative generation.
+- Add unit tests for model output handling and checkpoint recovery, plus GitHub Actions coverage on Python 3.10–3.12.
+- Kaggle GPU execution and the first end-to-end draft remain unverified until the operator runs the notebook.
+
 ## 2026-12-27 — Project foundation
 - Established the fictional absurdist animated explainer channel concept.
 - Recorded global English-speaking audience, faceless presentation, and growth-first business objective.

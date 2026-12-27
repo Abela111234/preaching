@@ -101,7 +101,7 @@ Free GPU access and weekly quotas remain subject to Kaggle availability. These a
 
 ## Next actions
 
-Follow [docs/11-kaggle-first-run-log.md](docs/11-kaggle-first-run-log.md). The operator should run notebook code cells **2 → 4 → 6 → 8**, individually and in order, then stop before cell 10. Cell 4 confirms the live GPU and installs dependencies; cell 6 loads Qwen3.5-9B and runs the inference smoke test; cell 8 generates six ideas. The operator chooses the premise before cell 10 is run. After production, run cell 12 and save the Kaggle workspace output. Update the live-run checklist only after real output is reported.
+Follow [docs/11-kaggle-first-run-log.md](docs/11-kaggle-first-run-log.md). Code cell 2 is complete. The operator's next action is notebook code cell **4** (Install the runtime), followed by **6 → 8**, individually and in order, then stop before cell 10. Cell 4 confirms the live GPU and installs dependencies; cell 6 loads Qwen3.5-9B and runs the inference smoke test; cell 8 generates six ideas. The operator chooses the premise before cell 10 is run. After production, run cell 12 and save the Kaggle workspace output. Update the live-run checklist only after real output is reported.
 
 ## New-session handoff
 

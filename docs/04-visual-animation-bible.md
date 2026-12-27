@@ -23,7 +23,7 @@ The LLM may produce asset descriptions, scene plans, SVG source, Python scripts,
 
 ## 3. Vertical-first composition
 
-Initial canvas: 9:16, 1080 × 1920, 30 fps as a starting export target.
+Initial canvas: 9:16, 1080 × 1920, 24 fps for the first resource-conscious pilot. Test 30 fps after reviewing the first draft if faster motion materially benefits the story.
 
 Keep essential subjects and text inside a central safe area so platform interface elements do not obscure them.
 
@@ -113,7 +113,7 @@ Initial delivery target:
 - H.264 video.
 - AAC audio.
 - 1080 × 1920.
-- 30 fps unless testing supports another rate.
+- 24 fps for the first pilot; test 30 fps after reviewing the first draft.
 - Intelligible narration.
 - Captions burned in or supplied separately according to distribution needs.
 

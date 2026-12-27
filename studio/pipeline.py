@@ -97,6 +97,43 @@ class StudioPipeline:
             project.write_json(output_name, data)
         return data
 
+    def _stage_json(
+        self,
+        project: EpisodeProject,
+        stage_name: str,
+        stage: str,
+        role_key: str,
+        user_prompt: str,
+        schema_name: str,
+        output_name: str,
+        extra_instructions: str = "",
+    ) -> Any:
+        """Reuse a validated checkpoint or generate and persist this stage once."""
+        artifact = project.root / output_name
+        if artifact.is_file():
+            try:
+                cached = json.loads(artifact.read_text(encoding="utf-8"))
+                validate_json(instance=cached, schema=self._schema(schema_name))
+                project.complete_stage(stage_name)
+                print(f"Reusing saved stage: {output_name}")
+                return cached
+            except Exception as exc:
+                # Keep the bad artifact for diagnosis instead of silently losing it.
+                stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+                backup_name = f"logs/resume-invalid-{output_name.replace('/', '-')}-{stamp}.txt"
+                project.write_text(backup_name, artifact.read_text(encoding="utf-8", errors="replace"))
+                project.write_text(backup_name + ".reason.txt", f"{type(exc).__name__}: {exc}")
+                artifact.unlink()
+                print(f"Saved checkpoint was invalid; regenerating {output_name}.")
+
+        result = self._call_json(
+            stage, role_key, user_prompt, schema_name,
+            extra_instructions=extra_instructions,
+            project=project, output_name=output_name,
+        )
+        project.complete_stage(stage_name)
+        return result
+
     def _recent_episode_context(self, limit: int = 12) -> str:
         summaries = []
         if not self.output_root.exists():
@@ -220,16 +257,46 @@ Creative requirements:
         data["_research_brief"] = research_brief
         return data
 
-    def create_episode(self, idea: str | dict) -> EpisodeProject:
-        if isinstance(idea, dict):
-            idea_text = json.dumps(idea, ensure_ascii=False, indent=2)
-            title = idea.get("working_title") or idea.get("title") or "Untitled episode"
-        else:
-            idea_text = str(idea).strip()
-            title = idea_text[:80] or "Untitled episode"
+    def resume_episode(self, project_path: str | Path) -> EpisodeProject:
+        """Continue an interrupted episode, reusing every valid saved stage."""
+        project = EpisodeProject.load(project_path)
+        idea_path = project.root / "concept/selected_idea.txt"
+        if not idea_path.is_file():
+            raise FileNotFoundError(f"Selected idea is missing from episode: {idea_path}")
+        saved_idea = idea_path.read_text(encoding="utf-8")
+        try:
+            idea: str | dict = json.loads(saved_idea)
+        except json.JSONDecodeError:
+            idea = saved_idea
+        print(f"Resuming episode {project.project_id} from its saved checkpoints.")
+        return self.create_episode(idea, project_path=project.root)
 
-        project = EpisodeProject(self.output_root / "episodes", title)
-        project.write_text("concept/selected_idea.txt", idea_text)
+    def create_episode(self, idea: str | dict | None, project_path: str | Path | None = None) -> EpisodeProject:
+        if project_path is not None:
+            project = EpisodeProject.load(project_path)
+            idea_file = project.root / "concept/selected_idea.txt"
+            if not idea_file.is_file():
+                raise FileNotFoundError(f"Selected idea is missing: {idea_file}")
+            idea_text = idea_file.read_text(encoding="utf-8")
+            try:
+                saved_value = json.loads(idea_text)
+            except json.JSONDecodeError:
+                saved_value = idea_text
+            title = (
+                saved_value.get("working_title") or saved_value.get("title") or "Untitled episode"
+                if isinstance(saved_value, dict) else str(saved_value)[:80] or "Untitled episode"
+            )
+        else:
+            if idea is None:
+                raise ValueError("An idea is required when creating a new episode.")
+            if isinstance(idea, dict):
+                idea_text = json.dumps(idea, ensure_ascii=False, indent=2)
+                title = idea.get("working_title") or idea.get("title") or "Untitled episode"
+            else:
+                idea_text = str(idea).strip()
+                title = idea_text[:80] or "Untitled episode"
+            project = EpisodeProject(self.output_root / "episodes", title)
+            project.write_text("concept/selected_idea.txt", idea_text)
         project.manifest["model_id"] = self.config.model_id
         project.manifest["model_file"] = self.config.model_filename
         project.manifest["model_backend"] = self.config.model_backend
@@ -253,11 +320,10 @@ Return the full structure required by the schema. Include:
 - Narration in ordered segments with clear spoken wording.
 - Research notes that separate source-backed facts from fictional invention. If no external research was performed, do not fabricate citations.
 """
-        story = self._call_json(
-            "story", "story", story_prompt, "story.schema.json",
-            project=project, output_name="story/draft_story.json"
+        story = self._stage_json(
+            project, "story_draft", "story", "story", story_prompt,
+            "story.schema.json", "story/draft_story.json"
         )
-        project.complete_stage("story_draft")
 
         scriptwriter_prompt = f"""Act as the studio's dedicated scriptwriter.
 
@@ -270,11 +336,10 @@ Return the COMPLETE story package in the required schema. Do not add commentary 
 STORY PACKAGE:
 {json.dumps(story, ensure_ascii=False, indent=2)}
 """
-        scripted_story = self._call_json(
-            "story", "script", scriptwriter_prompt, "story.schema.json",
-            project=project, output_name="story/scripted_story.json"
+        scripted_story = self._stage_json(
+            project, "scriptwriting", "story", "script", scriptwriter_prompt,
+            "story.schema.json", "story/scripted_story.json"
         )
-        project.complete_stage("scriptwriting")
 
         revision_prompt = f"""Act as the studio's story editor. Revise the written story package below before it reaches storyboarding.
 
@@ -291,12 +356,11 @@ Make substantive improvements where useful. Preserve the core premise unless it 
 DRAFT STORY PACKAGE:
 {json.dumps(scripted_story, ensure_ascii=False, indent=2)}
 """
-        final_story = self._call_json(
-            "revision", "revision", revision_prompt, "story.schema.json",
+        final_story = self._stage_json(
+            project, "story_revision", "revision", "revision", revision_prompt,
+            "story.schema.json", "story/final_story.json",
             extra_instructions="This is editorial work on a written script only. It is not an evaluation of a rendered video.",
-            project=project, output_name="story/final_story.json"
         )
-        project.complete_stage("story_revision")
 
         storyboard_prompt = f"""Turn the final story into a practical vertical-animation storyboard.
 
@@ -307,11 +371,10 @@ Create a shot-by-shot plan. The first shot must communicate the premise immediat
 
 Return the complete storyboard schema. Use a 9:16 canvas, 1080x1920, 30 fps as the starting target. Timing must be continuous, with shots in narrative order. Narration segment IDs must match the final story package. Asset IDs must be stable and reusable within the episode.
 """
-        storyboard = self._call_json(
-            "storyboard", "storyboard", storyboard_prompt, "storyboard.schema.json",
-            project=project, output_name="storyboard/storyboard.json"
+        storyboard = self._stage_json(
+            project, "storyboard", "storyboard", "storyboard", storyboard_prompt,
+            "storyboard.schema.json", "storyboard/storyboard.json"
         )
-        project.complete_stage("storyboard")
 
         production_prompt = f"""Create an implementation-ready production direction package from the final story and storyboard.
 
@@ -331,12 +394,10 @@ Return one JSON object conforming exactly to schemas/production_plan.schema.json
 
 Use a 9:16 composition. Do not request image or video generation. Use only vector/SVG, procedural graphics, code, original reusable assets, and conventional animation.
 """
-        production = self._call_json(
-            "production", "animation", production_prompt,
-            "production_plan.schema.json",
-            project=project, output_name="production/production_plan.json"
+        production = self._stage_json(
+            project, "production_plan", "production", "animation", production_prompt,
+            "production_plan.schema.json", "production/production_plan.json"
         )
-        project.complete_stage("production_plan")
 
         vector_prompt = f"""Create the original vector/SVG assets required by the production plan.
 
@@ -345,10 +406,9 @@ PRODUCTION PLAN:
 
 Return every reusable asset listed in reusable_assets. Preserve each asset_id exactly. Each svg_markup must be a complete standalone SVG with viewBox="0 0 512 512", transparent background, and only vector primitives such as paths, circles, rectangles, polygons, gradients, strokes, and groups. Make characters and props expressive, distinctive, and readable at phone size. Do not use raster images, image URLs, scripts, foreignObject, external resources, or fonts that need downloading. Return only JSON conforming to schemas/vector_assets.schema.json.
 """
-        vector_assets = self._call_json(
-            "assets", "assets", vector_prompt,
-            "vector_assets.schema.json",
-            project=project, output_name="assets/vector_assets.json"
+        vector_assets = self._stage_json(
+            project, "vector_assets", "assets", "assets", vector_prompt,
+            "vector_assets.schema.json", "assets/vector_assets.json"
         )
         for asset in vector_assets.get("assets", []):
             asset_id = asset["asset_id"]

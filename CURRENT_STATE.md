@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-27  
 **Phase:** Definition and architecture  
-**Implementation:** No production pipeline exists yet  
+**Implementation:** Initial local-model and creative-package pipeline committed; GPU execution not yet verified  
 **Channel brand:** Undecided  
 **Creative authority:** Human operator only
 
@@ -63,7 +63,6 @@ These are dated snapshots, not permanent assumptions. See docs/08-model-and-runt
 Do not claim that any of these are complete:
 - No model has been benchmarked on the actual Kaggle/Colab account.
 - No notebook has been implemented.
-- No orchestrator or agent pipeline exists.
 - No reusable character rig or asset library exists.
 - No TTS voice has been selected or tested.
 - No animation/render/edit pipeline exists.

@@ -195,7 +195,7 @@ class SVGAnimationRenderer:
                         asset_id = layer.get("asset_id")
                         source = asset_images.get(asset_id)
                         if source is None:
-                            continue
+                            raise FileNotFoundError(f"Scene {shot_id} references missing SVG asset: {asset_id}")
                         start_t = float(layer.get("start_seconds", 0.0))
                         end_t = float(layer.get("end_seconds", duration))
                         if local_t < start_t or local_t > end_t:
